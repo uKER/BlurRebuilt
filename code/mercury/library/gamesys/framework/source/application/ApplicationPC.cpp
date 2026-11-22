@@ -130,6 +130,7 @@ HRESULT C_Application::PlatformInitialise(const C_ApplicationParams& params)
 	if(MyCreateWindow(params) != S_OK)
 		return S_FALSE;
 
+	UpdateDisplayMonitor(MonitorFromWindow(m_Window.m_hWnd, MONITOR_DEFAULTTONEAREST));
 	InitMouse();
 
 	return S_OK;
@@ -1166,6 +1167,22 @@ public:
 	Sys::C_XmlAttributeList	m_Attributes;
 };
 
+// [Blur2PC] Keep the mode list and selected refresh in sync with the window.
+void C_Application::UpdateDisplayMonitor(HMONITOR monitor)
+{
+	if (!m_pDisplayManager->SetMonitor(monitor))
+		return;
+	Display::g_Resolutions.ClearResolutions();
+	SetupDisplayResolutions(10000, 10000, Display::E_Format_A8R8G8B8, Display::E_Multisample_None, Display::E_Format_Tiled);
+	m_ResolutionIndex = Display::g_Resolutions.FindResolution(m_Window.m_W, m_Window.m_H);
+	const Display::C_Resolution* mode = Display::g_Resolutions.GetResolution(m_ResolutionIndex);
+	m_DisplayDeviceParams.m_RefreshRate = mode ? mode->m_RefreshRate : 0;
+	if (m_ResolutionIndex < 0)
+		m_ResolutionIndex = 0;
+	g_debugFrameworkMultisample.SetValue((E_GraphicsOption)m_MultisampleIndex);
+	g_debugFrameworkResolution.SetValue((E_GraphicsOption)m_ResolutionIndex);
+}
+
 // retail LoadSettings (0x0084b570)
 bool C_Application::LoadSettings()
 {
@@ -1243,6 +1260,9 @@ bool C_Application::LoadSettings()
 	if(Blur2PCAutomation::IsActive() && getenv("BLUR2PC_FULLSCREEN") == NULL)
 		m_Windowed = true;
 
+	// [Blur2PC] Validate the saved size against the monitor that will own the window.
+	RECT savedRect = { (LONG)m_Window.m_X, (LONG)m_Window.m_Y, (LONG)m_Window.m_X + (LONG)m_Window.m_W, (LONG)m_Window.m_Y + (LONG)m_Window.m_H };
+	UpdateDisplayMonitor(MonitorFromRect(&savedRect, MONITOR_DEFAULTTONEAREST));
 	S32 resolutionIndex = Display::g_Resolutions.FindResolution(m_Window.m_W, m_Window.m_H);
 	if(resolutionIndex == -1)
 	{
@@ -1264,6 +1284,8 @@ bool C_Application::LoadSettings()
 		}
 	}
 	m_ResolutionIndex = resolutionIndex;
+	const Display::C_Resolution* mode = Display::g_Resolutions.GetResolution(resolutionIndex);
+	if (mode) m_DisplayDeviceParams.m_RefreshRate = mode->m_RefreshRate;
 
 	const Display::C_MultisampleOption* pMultisample = Display::g_Resolutions.GetMultisample(m_MultisampleIndex);
 	// [Blur2PC] retail LoadSettings writes the choice to the display windows' multisample (+0x134, T089);
@@ -1311,15 +1333,25 @@ void C_Application::SaveSettings()
 		m_DisplayDeviceParams.m_PresentInterval == Display::E_PresentInterval_One ? 1 : 0,
 		m_GraphicalDetail);
 
-	HANDLE hFile = CreateFileA(m_SettingsFileName.Chars(), GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+	// [Blur2PC] Publish only a complete settings document, retaining the last good file on failure.
+	Util::C_String temporaryName;
+	temporaryName.Printf("%s.%lu.tmp", m_SettingsFileName.Chars(), GetCurrentProcessId());
+	HANDLE hFile = CreateFileA(temporaryName.Chars(), GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
 	if(hFile == INVALID_HANDLE_VALUE)
 	{
 		LOGWARN(g_Log, "Failed to write %s\n", m_SettingsFileName.Chars());
 		return;
 	}
 	DWORD written = 0;
-	WriteFile(hFile, xml.Chars(), (DWORD)xml.Length(), &written, NULL);
+	const bool complete = WriteFile(hFile, xml.Chars(), (DWORD)xml.Length(), &written, NULL) &&
+		written == (DWORD)xml.Length() && FlushFileBuffers(hFile);
 	CloseHandle(hFile);
+	if (!complete || !MoveFileExA(temporaryName.Chars(), m_SettingsFileName.Chars(),
+		MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+	{
+		LOGWARN(g_Log, "Could not replace graphics settings %s\n", m_SettingsFileName.Chars());
+		DeleteFileA(temporaryName.Chars());
+	}
 }
 
 // retail 0x00849750 (called on the window object, whose second size pair is 640x480)
@@ -1393,16 +1425,16 @@ void C_Application::GetWindowRectFromClient(RECT* pRect) const
 	pRect->right = m_Window.m_X + m_Window.m_W;
 	pRect->top = m_Window.m_Y;
 	pRect->bottom = m_Window.m_Y + m_Window.m_H;
+	MONITORINFO monitor = { sizeof(monitor) };
+	GetMonitorInfoA(MonitorFromRect(pRect, MONITOR_DEFAULTTONEAREST), &monitor);
 	AdjustWindowRect(pRect, m_Window.m_Style, FALSE);
-	if(pRect->left < 0)
+	if(pRect->left < monitor.rcMonitor.left)
 	{
-		pRect->right = pRect->right - pRect->left;
-		pRect->left = 0;
+		OffsetRect(pRect, monitor.rcMonitor.left - pRect->left, 0);
 	}
-	if(pRect->top < 0)
+	if(pRect->top < monitor.rcMonitor.top)
 	{
-		pRect->bottom = pRect->bottom - pRect->top;
-		pRect->top = 0;
+		OffsetRect(pRect, 0, monitor.rcMonitor.top - pRect->top);
 	}
 }
 
@@ -1633,8 +1665,9 @@ void C_Application::UpdateGraphicsSettings()
 			ClientToScreen(m_Window.m_hWnd, &origin);
 
 			// remember where the player moved the window (more than 10 pixels)
-			if((origin.x > 0 && abs(origin.x - m_Window.m_X) > 10) || (origin.y > 0 && abs(origin.y - m_Window.m_Y) > 10))
+			if(!IsIconic(m_Window.m_hWnd) && (abs(origin.x - (LONG)m_Window.m_X) > 10 || abs(origin.y - (LONG)m_Window.m_Y) > 10))
 			{
+				UpdateDisplayMonitor(MonitorFromWindow(m_Window.m_hWnd, MONITOR_DEFAULTTONEAREST));
 				m_Window.m_X = origin.x;
 				m_Window.m_Y = origin.y;
 				SaveSettings();

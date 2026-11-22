@@ -159,6 +159,7 @@ protected:
 	// [Blur2PC] retail Blur PC graphics settings helpers
 	virtual void UpdateGraphicsSettings();
 	virtual void SetupDisplayResolutions(const U32 width, const U32 height, const Display::E_Format format, const Display::E_Multisample multisample, const U32 flags);
+	void UpdateDisplayMonitor(HMONITOR monitor); // [Blur2PC] Rebuild mode choices for this output.
 	bool LoadSettings();
 	void SetDisplaySize(const U32 width, const U32 height, const U32 refreshRate);
 	void GetWindowRectFromClient(RECT* pRect) const;

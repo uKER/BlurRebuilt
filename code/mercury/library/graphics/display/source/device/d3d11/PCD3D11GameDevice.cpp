@@ -120,6 +120,8 @@ struct S_FullscreenMode
     WNDPROC m_WindowProc;
     char m_Device[CCHDEVICENAME];
     DEVMODEA m_Mode;
+    DEVMODEA m_DesktopMode; // [Blur2PC] Preserve temporary desktop settings too.
+    bool m_HaveDesktopMode;
     bool m_Wanted;
     bool m_Applied;
 };
@@ -127,7 +129,13 @@ S_FullscreenMode g_FullscreenMode = {};
 void RestoreDesktopMode()
 {
     if (!g_FullscreenMode.m_Applied) return;
-    ChangeDisplaySettingsExA(g_FullscreenMode.m_Device, nullptr, nullptr, 0, nullptr);
+    const LONG result = ChangeDisplaySettingsExA(g_FullscreenMode.m_Device,
+        g_FullscreenMode.m_HaveDesktopMode ? &g_FullscreenMode.m_DesktopMode : nullptr, nullptr, 0, nullptr);
+    if (result != DISP_CHANGE_SUCCESSFUL)
+    {
+        Blur2PCAutomation::LogF("DX11 desktop restore failed %d", (int)result);
+        return;
+    }
     g_FullscreenMode.m_Applied = false;
 }
 void ApplyFullscreenMode()
@@ -136,6 +144,12 @@ void ApplyFullscreenMode()
     const LONG result = ChangeDisplaySettingsExA(g_FullscreenMode.m_Device, &g_FullscreenMode.m_Mode, nullptr,
         CDS_FULLSCREEN, nullptr);
     g_FullscreenMode.m_Applied = result == DISP_CHANGE_SUCCESSFUL;
+    // [Blur2PC] Preserve the current physical window when Windows rejects the requested mode.
+    if (!g_FullscreenMode.m_Applied)
+    {
+        Blur2PCAutomation::LogF("DX11 rejected fullscreen mode result %d", (int)result);
+        return;
+    }
     MONITORINFO info = {sizeof(info)};
     GetMonitorInfoA(MonitorFromWindow(g_FullscreenMode.m_Window, MONITOR_DEFAULTTONEAREST), &info);
     SetWindowPos(g_FullscreenMode.m_Window, HWND_TOP, info.rcMonitor.left, info.rcMonitor.top,
@@ -165,13 +179,17 @@ void SetFullscreenMode(HWND window, bool fullscreen, U32 width, U32 height, U32 
             reinterpret_cast<LONG_PTR>(FullscreenWindowProc)));
     }
     if (!fullscreen) { g_FullscreenMode.m_Wanted = false; RestoreDesktopMode(); return; }
-    if (!g_FullscreenMode.m_Applied)
-    {
-        MONITORINFOEXA info = {};
-        info.cbSize = sizeof(info);
-        GetMonitorInfoA(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &info);
-        memcpy(g_FullscreenMode.m_Device, info.szDevice, sizeof(g_FullscreenMode.m_Device));
-    }
+    // [Blur2PC] Release the old mode before requesting a replacement that can fail.
+    RestoreDesktopMode();
+    if (g_FullscreenMode.m_Applied) return;
+    MONITORINFOEXA info = {};
+    info.cbSize = sizeof(info);
+    GetMonitorInfoA(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &info);
+    memcpy(g_FullscreenMode.m_Device, info.szDevice, sizeof(g_FullscreenMode.m_Device));
+    g_FullscreenMode.m_DesktopMode = {};
+    g_FullscreenMode.m_DesktopMode.dmSize = sizeof(DEVMODEA);
+    g_FullscreenMode.m_HaveDesktopMode = EnumDisplaySettingsA(info.szDevice,
+        ENUM_CURRENT_SETTINGS, &g_FullscreenMode.m_DesktopMode) != FALSE;
     DEVMODEA& mode = g_FullscreenMode.m_Mode;
     ZeroMemory(&mode, sizeof(mode));
     mode.dmSize = sizeof(mode);

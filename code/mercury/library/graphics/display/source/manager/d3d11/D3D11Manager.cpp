@@ -4,6 +4,28 @@
 #include <d3d11.h>
 #include <vector>
 namespace Display { namespace D3D11 {
+// [Blur2PC] Display ownership can differ from rendering ownership on hybrid laptops.
+static IDXGIOutput* MonitorOutput(IDXGIFactory1* factory, HMONITOR target)
+{
+    const POINT origin = {};
+    MONITORINFOEXW monitor = {}; monitor.cbSize = sizeof(monitor);
+    if (!GetMonitorInfoW(target ? target : MonitorFromPoint(origin, MONITOR_DEFAULTTOPRIMARY), &monitor)) return nullptr;
+    IDXGIAdapter1* adapter = nullptr;
+    for (UINT a = 0; SUCCEEDED(factory->EnumAdapters1(a, &adapter)); ++a)
+    {
+        IDXGIOutput* output = nullptr;
+        for (UINT o = 0; SUCCEEDED(adapter->EnumOutputs(o, &output)); ++o)
+        {
+            DXGI_OUTPUT_DESC desc = {};
+            const bool match = SUCCEEDED(output->GetDesc(&desc)) &&
+                _wcsicmp(desc.DeviceName, monitor.szDevice) == 0;
+            if (match) { adapter->Release(); return output; }
+            output->Release();
+        }
+        adapter->Release();
+    }
+    return nullptr;
+}
 C_D3D11Manager::C_D3D11Manager() {}
 C_D3D11Manager::~C_D3D11Manager() { Shutdown(); }
 bool C_D3D11Manager::IsInitialised() { return m_Factory != nullptr; }
@@ -14,21 +36,44 @@ bool C_D3D11Manager::Initialise()
     IDXGIAdapter1* adapter = nullptr;
     if (SUCCEEDED(m_Factory->EnumAdapters1(0,&adapter)))
     {
-        IDXGIOutput* output = nullptr;
-        if (SUCCEEDED(adapter->EnumOutputs(0,&output)))
+        IDXGIOutput* output = MonitorOutput(m_Factory, m_Monitor);
+        if (output)
         {
+            // [Blur2PC] resolution selection must not silently switch a 60 Hz TV to
+            // the first enumerated mode (often 24 Hz). Preserve its current refresh when
+            // that resolution supports it; otherwise leave refresh selection to the driver.
+            DXGI_OUTPUT_DESC outputDesc = {};
+            DEVMODEW desktop = {}; desktop.dmSize = sizeof(desktop);
+            const bool haveDesktop = SUCCEEDED(output->GetDesc(&outputDesc)) &&
+                EnumDisplaySettingsW(outputDesc.DeviceName, ENUM_CURRENT_SETTINGS, &desktop);
             UINT count = 0;
             output->GetDisplayModeList(DXGI_FORMAT_B8G8R8A8_UNORM,0,&count,nullptr);
             std::vector<DXGI_MODE_DESC> modes(count);
             if (count && SUCCEEDED(output->GetDisplayModeList(DXGI_FORMAT_B8G8R8A8_UNORM,0,&count,modes.data())))
                 for (const auto& native : modes)
                 {
-                    if (native.Width < 640 || native.Height < 480 || FindVideoMode(native.Width,native.Height,E_Format_A8R8G8B8)>=0) continue;
+                    if (native.Width < 640 || native.Height < 480) continue;
+                    if (FindVideoMode(native.Width,native.Height,E_Format_A8R8G8B8) >= 0) continue;
                     C_VideoMode mode = {};
-                    mode.m_Width=native.Width;mode.m_Height=native.Height;mode.m_Format=E_Format_A8R8G8B8;
-                    mode.m_RefreshRate=native.RefreshRate.Denominator ? native.RefreshRate.Numerator/native.RefreshRate.Denominator : 0;
-                    mode.m_WideScreen=false;mode.m_HiDef=false;m_VideoModeList.PushBack(mode);
+                    mode.m_Width = native.Width;
+                    mode.m_Height = native.Height;
+                    mode.m_Format = E_Format_A8R8G8B8;
+                    m_VideoModeList.PushBack(mode);
                 }
+            // ChangeDisplaySettingsEx accepts Win32 integer Hz. Use the same mode table
+            // here so fractional DXGI rates match the driver's own integer representation.
+            if (haveDesktop && desktop.dmDisplayFrequency > 1)
+            {
+                DEVMODEW candidate = {};
+                candidate.dmSize = sizeof(candidate);
+                for (DWORD i = 0; EnumDisplaySettingsW(outputDesc.DeviceName, i, &candidate); ++i)
+                {
+                    if (candidate.dmDisplayFrequency != desktop.dmDisplayFrequency ||
+                        candidate.dmBitsPerPel != desktop.dmBitsPerPel) continue;
+                    const S32 index = FindVideoMode(candidate.dmPelsWidth, candidate.dmPelsHeight, E_Format_A8R8G8B8);
+                    if (index >= 0) m_VideoModeList[index].m_RefreshRate = desktop.dmDisplayFrequency;
+                }
+            }
             output->Release();
         }
         ID3D11Device* device = nullptr; ID3D11DeviceContext* context = nullptr; D3D_FEATURE_LEVEL feature;
@@ -48,6 +93,13 @@ bool C_D3D11Manager::Initialise()
     }
     return true;
 }
+bool C_D3D11Manager::SetMonitor(HMONITOR monitor)
+{
+    if (monitor == m_Monitor && IsInitialised()) return false;
+    Shutdown();
+    m_Monitor = monitor;
+    return Initialise();
+}
 void C_D3D11Manager::Shutdown()
 { m_MultisampleList.Destroy();m_VideoModeList.Destroy();if(m_Factory){m_Factory->Release();m_Factory=nullptr;} }
 S32 C_D3D11Manager::GetMultisampleCount() const {return m_MultisampleList.Size();}
@@ -62,7 +114,9 @@ bool C_D3D11Manager::GetVideoMode(C_VideoMode* mode) {return GetDesktopVideoMode
 bool C_D3D11Manager::GetDesktopVideoMode(C_VideoMode* mode)
 {
     if(!mode)return false;DEVMODEA native={};native.dmSize=sizeof(native);
-    if(!EnumDisplaySettingsA(nullptr,ENUM_CURRENT_SETTINGS,&native))return false;
+    MONITORINFOEXA monitor = {}; monitor.cbSize = sizeof(monitor);
+    const char* device = m_Monitor && GetMonitorInfoA(m_Monitor, &monitor) ? monitor.szDevice : nullptr;
+    if(!EnumDisplaySettingsA(device,ENUM_CURRENT_SETTINGS,&native))return false;
     mode->m_Width=native.dmPelsWidth;mode->m_Height=native.dmPelsHeight;
     mode->m_Format=E_Format_A8R8G8B8;mode->m_RefreshRate=native.dmDisplayFrequency;
     mode->m_WideScreen=false;mode->m_HiDef=false;return true;

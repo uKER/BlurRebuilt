@@ -24,6 +24,7 @@ public:
     bool IsInitialised();
     bool Initialise();
     void Shutdown();
+    bool SetMonitor(HMONITOR monitor); // [Blur2PC] Enumerate the actual presentation monitor.
     S32 GetMultisampleCount() const;
     const C_Multisample& GetMultisample(S32 index) const;
     S32 GetVideoModeCount() const;
@@ -34,6 +35,7 @@ public:
     bool GetDesktopVideoMode(C_VideoMode* mode);
     IDXGIFactory1* GetFactory() const { return m_Factory; }
 private:
+    HMONITOR m_Monitor = nullptr;
     IDXGIFactory1* m_Factory = nullptr;
     Ut::Vector<C_Multisample> m_MultisampleList;
     Ut::Vector<C_VideoMode> m_VideoModeList;

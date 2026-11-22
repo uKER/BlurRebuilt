@@ -1132,3 +1132,7 @@ Next: none for T272; an online race remains unverified.
 ## 2026-11-21 — Codex LAN — T275
 
 Merged T274 from base and integrated Scannou's x64 vehicle-key fix. Base Release LAN check changed from false to true on the same host and retail data. x64 Release and Master built with zero errors. Delivered base and x64 Release EXE/PDB with matching hashes. The x64 game completed LAN search, hosted a custom lobby and entered and exited the missing-car garage case (automation exit 0). Screenshot: _work/t275/garage/garage.png. Next: review the issue 13 PR and verify joining/racing from a second PC.
+
+## 2026-11-21 — T277 — Monitor-aware fullscreen and companion build paths
+
+Built and delivered x64 Release. Extracted PerMonitorV2 from the EXE. The game switched from 3840x2160 at 144 Hz to 1920x1080 at 144 Hz and restored the original desktop on exit. The companion built from a checkout path with spaces into an output path with spaces. The game reloaded the first save, returned 200 entries from 201 photo files, preserved a locked settings file and published a new graphics quality when writable. Logs and screenshot under _work/t277/. Physical monitor switching remains unverified because only one monitor was attached.

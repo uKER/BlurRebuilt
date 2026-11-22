@@ -1093,3 +1093,7 @@ Verification (queued/minimized, private copy of the user's save, _work/t272): th
 ## T275 LAN lobby vehicle keys on x64
 
 Lua 5.1 lua_rawseti takes an int. The multiplayer garage exposed vehicle IDs with lua_pushinteger, giving the same unsigned 32-bit ID a positive Lua key on x64. Scannou's vehicle-key patch uses that representation for all nine vehicle map writes. Tested in the delivered x64 Release on retail data: 37 rank entries above INT_MAX, zero negative keys. LAN search completed and a custom lobby reported IsHost() true. With the incoming saved-car getter returning a missing ID in a disposable profile, car select stored 2898947402 as the fallback, then Escape returned to the lobby.
+
+## 2026-11-21 — T277 — Monitor-aware fullscreen and companion build paths
+
+The DX11 mode list follows the window monitor across adapters. Supported resolutions use the current refresh when the Win32 mode table offers it, otherwise the request omits frequency. The game restores the captured desktop mode and uses physical pixels with a per-monitor-aware manifest. The AMAX custom command uses cmd call for quoted batch paths. Includes the shared PC save and settings fixes from T276 for this delivery.

@@ -28,6 +28,9 @@ target_compile_definitions(JpegHelper PRIVATE XMD_H)
 # per-target addition, so it belongs here.
 target_sources(Amax PRIVATE ${BLUR_TOP}/code/vendor/crash-handler/crash_handler.cpp)
 
+# [Blur2PC] Declare physical-pixel window coordinates for scaled displays.
+target_sources(Amax PRIVATE ${BLUR_TOP}/code/mercury/library/gamesys/framework/source/application/BlurDpi.manifest)
+
 # [Blur2PC] T256: embed the existing source Xbox atlas for dynamic PC prompts.
 # A resource keeps the normal single-exe delivery and does not alter retail data.
 file(WRITE ${CMAKE_BINARY_DIR}/amax_glyphs.rc
@@ -58,7 +61,7 @@ set(CMAKE_CXX_FLAGS_MINSIZEREL "/O2 /Ob2 /DNDEBUG")
 if(BLUR_X64)
     set(AMAX_HOST_OUTPUT "${CMAKE_BINARY_DIR}/amax_client_host/$<CONFIG>")
     add_custom_command(OUTPUT "${AMAX_HOST_OUTPUT}/AmaxClientHost.exe"
-        COMMAND cmd /c "${BLUR_TOP}/tools/amax_client_bridge/build_host.cmd"
+        COMMAND cmd /c call "${BLUR_TOP}/tools/amax_client_bridge/build_host.cmd"
             "${CMAKE_GENERATOR_INSTANCE}" "${BLUR_TOP}" "${AMAX_HOST_OUTPUT}"
         DEPENDS "${BLUR_TOP}/tools/amax_client_bridge/build_host.cmd"
             "${BLUR_TOP}/code/amax/library/Network/AMAX/ClientHost.cpp"
