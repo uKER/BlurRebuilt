@@ -1309,15 +1309,25 @@ void C_Application::SaveSettings()
 		m_DisplayDeviceParams.m_PresentInterval == Display::E_PresentInterval_One ? 1 : 0,
 		m_GraphicalDetail);
 
-	HANDLE hFile = CreateFileA(m_SettingsFileName.Chars(), GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+	// [Blur2PC] Publish only a complete settings document, retaining the last good file on failure.
+	Util::C_String temporaryName;
+	temporaryName.Printf("%s.%lu.tmp", m_SettingsFileName.Chars(), GetCurrentProcessId());
+	HANDLE hFile = CreateFileA(temporaryName.Chars(), GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
 	if(hFile == INVALID_HANDLE_VALUE)
 	{
 		LOGWARN(g_Log, "Failed to write %s\n", m_SettingsFileName.Chars());
 		return;
 	}
 	DWORD written = 0;
-	WriteFile(hFile, xml.Chars(), (DWORD)xml.Length(), &written, NULL);
+	const bool complete = WriteFile(hFile, xml.Chars(), (DWORD)xml.Length(), &written, NULL) &&
+		written == (DWORD)xml.Length() && FlushFileBuffers(hFile);
 	CloseHandle(hFile);
+	if (!complete || !MoveFileExA(temporaryName.Chars(), m_SettingsFileName.Chars(),
+		MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+	{
+		LOGWARN(g_Log, "Could not replace graphics settings %s\n", m_SettingsFileName.Chars());
+		DeleteFileA(temporaryName.Chars());
+	}
 }
 
 // retail 0x00849750 (called on the window object, whose second size pair is 640x480)
