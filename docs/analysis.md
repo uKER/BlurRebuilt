@@ -371,3 +371,7 @@ T270 user feedback (2026-10-25): user reports the change seems fine, with latenc
 ## T274 LAN adapter detection and lobby garage
 
 The delivered base executable on retail PC data reported `NetServices.NetworkConnectionActive() == false` with an assigned IPv4 address (_work/t274/automation.log). Retail Blur 1.2 binds that Lua function at 0x00c17180 to the byte at 0x011b3749. Ghidra identifies C_Core::Initialise at 0x00af6680. After Winsock startup it scans GetAdaptersInfo IPv4 lists for an address other than 0.0.0.0, sets both core flags on a match and clears both on enumeration failure or exhaustion. The port now releases the temporary adapter buffer once in either case. Retail Garage.lua also contains the early GetSelectedCar call when a lobby car is missing. The fix preserves the selected fallback ID and defers storing it until the class selection exists.
+
+## 2026-11-21 — T276 — First save, photo enumeration and graphics settings
+
+The PC save worker now writes the pending files after successfully creating their directory. The photo enumeration worker stops at the capacity of its result array. These entries are saved in-game Photo Mode shots. Graphics settings are flushed to a sibling file before replacement, retaining the previous XML if publication fails.

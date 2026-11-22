@@ -847,3 +847,7 @@ Next: reporter retest this delivered change; investigate the separate x64 Bright
 ## 2026-11-21 — Codex LAN — T274
 
 Reproduced the false LAN gate in the delivered base game with retail data. Restored retail adapter detection and deferred the lobby default until the active class is established. Ghidra and the base regression run are recorded in analysis. Next: verify the rebuilt binaries and submit the release PR under T275.
+
+## 2026-11-21 — T276 — First save, photo enumeration and graphics settings
+
+The delivered base Release saved and reloaded a 4,003-byte profile after its SAVE directory was moved aside. The same run enumerated 200 of 201 photo filenames. See _work/t276/game/automation.log. The shared settings write also passed locked-destination and writable-destination checks in the x64 integration run.
