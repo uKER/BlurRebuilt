@@ -122,7 +122,7 @@ const WCHAR* C_HudDataFinder::GetVariableText( const char* pVariableName )
 	{
 		S32 sPosition = -1;
 
-		if ( C_GameApp::GetInstance()->GetRaceBookLayer()->GetGameMode() != Game::E_GameMode_SplitScreen )
+		if ( !Game::IsLocalRaceGameMode(C_GameApp::GetInstance()->GetRaceBookLayer()->GetGameMode()) )	// [BlurRebuilt] T276: single race too
 			sPosition = pLogicActor->GetPositionInfo().mRacePosition;
 		else
 		{
@@ -173,7 +173,7 @@ const WCHAR* C_HudDataFinder::GetVariableText( const char* pVariableName )
 	else if ( !strcmp( pVariableName, "POS_SUFFIX" ) )
 	{
 		
-		if(!(C_GameApp::GetInstance()->GetRaceBookLayer()->GetGameMode() == Game::E_GameMode_SplitScreen))
+		if(!Game::IsLocalRaceGameMode(C_GameApp::GetInstance()->GetRaceBookLayer()->GetGameMode()))	// [BlurRebuilt] T276: single race too
 		{
 			m_VariableText.Format( C_UILocaliser::Instance().ConvertNumberToPosition( pLogicActor->GetPositionInfo().mRacePosition, false, NULL, NULL, false, true ) );
 		}

@@ -644,6 +644,7 @@ void C_VehicleLogicActor::Update()
 		case Game::E_GameMode_Online:
 		case Game::E_GameMode_SystemLink:
 		case Game::E_GameMode_SplitScreen:
+		case Game::E_GameMode_SingleRace:	// [BlurRebuilt] T276
 			{
 				pPickupComponent->Update();
 
@@ -1151,6 +1152,7 @@ bool C_VehicleLogicActor::InitialiseImpl()
 			}
 		} //deliberate fall-through, we do not want the challenges component in split screen games [mtaylor]
 	case Game::E_GameMode_SystemLink:
+	case Game::E_GameMode_SingleRace:	// [BlurRebuilt] T276
 	case Game::E_GameMode_SplitScreen:	//	[GavinY] - Split screen shouldn't really be using the network MP components but it works so I'll leave this for now...
 		{
 			//	All vehicles in Multiplayer need these components:

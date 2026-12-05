@@ -14,6 +14,7 @@ GUI =
 		[UIEnums.RwBranch.Stickers]	= "Stickers",
 		[UIEnums.RwBranch.Options]	= "Options",
 		[UIEnums.RwBranch.Leaderboards]	= "Leaderboards",
+		[UIEnums.RwBranch.SingleRace]	= "SingleRace",	-- [BlurRebuilt] T276
 	},
 	screen_name = 
 	{
@@ -26,6 +27,7 @@ GUI =
 		[UIEnums.RwBranch.Stickers]	= "Shared\\Stickers.lua",
 		[UIEnums.RwBranch.Options]	= "Shared\\Options.lua",
 		[UIEnums.RwBranch.Leaderboards]	= "SinglePlayer\\SpCarouselLeaderboard.lua",
+		[UIEnums.RwBranch.SingleRace]	= "SinglePlayer\\SingleRace\\SrLobby.lua",	-- [BlurRebuilt] T276
 	},
 	help_text = 
 	{
@@ -38,6 +40,7 @@ GUI =
 		[UIEnums.RwBranch.Stickers]	= UIText.RBU_TABHELP_STICKERS,
 		[UIEnums.RwBranch.Options]	= UIText.RBU_TABHELP_OPTIONS,
 		[UIEnums.RwBranch.Leaderboards]	= UIText.RBU_TABHELP_LEADERBOARDS,
+		[UIEnums.RwBranch.SingleRace]	= UIText.RBU_TABHELP_SINGLE_RACE,	-- [BlurRebuilt] T276
 	},
 		
 	-- Carousel controls		
@@ -139,6 +142,7 @@ function PostInit()
 		[UIEnums.RwBranch.Stickers]		= UIText.RBC_STICKERS,
 		[UIEnums.RwBranch.Options]		= UIText.RBC_OPTIONS,
 		[UIEnums.RwBranch.Leaderboards]	= UIText.SP_CAROUSEL_LEADERBOARD,
+		[UIEnums.RwBranch.SingleRace]	= UIText.RBC_SINGLE_RACE,	-- [BlurRebuilt] T276
 	}
 	local shapes = 
 	{
@@ -151,15 +155,18 @@ function PostInit()
 		[UIEnums.RwBranch.Stickers]		= "sticker",
 		[UIEnums.RwBranch.Options]		= "option cog",
 		[UIEnums.RwBranch.Leaderboards]	= "leaderboards",
+		[UIEnums.RwBranch.SingleRace]	= "custom_game",	-- [BlurRebuilt] T276
 	}
 	local scenes = 
 	{
 		[UIEnums.RwBranch.Leaderboards]	= "fe_icons",
+		[UIEnums.RwBranch.SingleRace]	= "fe_icons",	-- [BlurRebuilt] T276
 	}
 	-- This is the order items are added
 	local order = 
 	{
 		UIEnums.RwBranch.Races,
+		UIEnums.RwBranch.SingleRace,	-- [BlurRebuilt] T276
 		UIEnums.RwBranch.Stickers,
 		UIEnums.RwBranch.Garage,
 		UIEnums.RwBranch.Photos,
@@ -312,8 +319,20 @@ function PostInit()
 			end
 		end
 		
-		if Sp_ReturnFromGame() == true and showing_video == false then
+		if IsSingleRace() == true and UIGlobals.SingleRace.return_to_lobby == true then
+			-- [BlurRebuilt] T276: back from a single race, reopen its lobby
+			UIGlobals.SingleRace.return_to_lobby = false
+			GUI.active_selection = UIEnums.RwBranch.SingleRace
+			UIButtons.SetSelection( GUI.carousel_id, GUI.active_selection )
+			OpenApp( UIEnums.RwBranch.SingleRace )
+
+		elseif Sp_ReturnFromGame() == true and showing_video == false then
 			OpenApp( UIEnums.RwBranch.Races, nil, "SinglePlayer\\SpTierSelect.lua" )
+		end
+
+		-- [BlurRebuilt] T276: the carousel itself always runs in the Single Player game mode
+		if IsSingleRace() == true and GUI.active_selection ~= UIEnums.RwBranch.SingleRace then
+			SingleRace_Leave()
 		end
 	end
 		
@@ -423,6 +442,15 @@ function MessageUpdate( message, arg1, arg2, arg3, arg4 )
 					OpenApp( selection )
 				end
 					
+			elseif selection == UIEnums.RwBranch.SingleRace then
+				-- [BlurRebuilt] T276: the lobby runs in the Single Race game mode; closing it restores single player
+				if CarouselIsAppLocked( selection ) == false then
+					SingleRace_Enter()
+					OpenApp( selection )
+				else
+					UISystem.PlaySound( UIEnums.SoundEffect.Error )
+				end
+
 			elseif selection == UIEnums.RwBranch.Quit then
 				SetupCustomPopup( UIEnums.CustomPopups.ExitApplication )
 				
@@ -499,6 +527,12 @@ function MessageUpdate( message, arg1, arg2, arg3, arg4 )
 			
 			-- Close  App
 			if CloseApp( selection ) == true then
+				-- [BlurRebuilt] T276: the Single Race lobby layout (a copy of the split screen lobby) has no
+				-- "Outro" timeline to end the app screen, so end it here or the carousel can't open apps again
+				if selection == UIEnums.RwBranch.SingleRace then
+					EndInactive()
+				end
+
 				-- Light paint
 				UIButtons.SetActive( SCUI.name_to_id["OpenLP_1"], true )
 				UIButtons.SetActive( SCUI.name_to_id["OpenLP_2"], true )
@@ -631,7 +665,7 @@ function OpenApp( selection, context, screen_override )
 	UIButtons.SetActive( _SCUI.name_to_id["OpenLP_1"], false )
 	UIButtons.SetActive( _SCUI.name_to_id["OpenLP_2"], false )
 	
-	if selection == UIEnums.RwBranch.Races or selection == UIEnums.RwBranch.Options or selection == UIEnums.RwBranch.Help or selection == UIEnums.RwBranch.Blurb or selection == UIEnums.RwBranch.Photos or selection == UIEnums.RwBranch.Leaderboards then
+	if selection == UIEnums.RwBranch.Races or selection == UIEnums.RwBranch.SingleRace or selection == UIEnums.RwBranch.Options or selection == UIEnums.RwBranch.Help or selection == UIEnums.RwBranch.Blurb or selection == UIEnums.RwBranch.Photos or selection == UIEnums.RwBranch.Leaderboards then
 		PlaySfxGraphicNext()
 	end
 end

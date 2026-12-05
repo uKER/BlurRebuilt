@@ -259,7 +259,7 @@ void C_RaceRulesManager::Update()
 			LevelResultCar* car = &levelResult.mCars[vehIdx];
 
 			//Split screen logic for players racing with no AIs
-			if(pGameModeBase && pGameModeBase->GetID() == Game::E_GameMode_SplitScreen && 
+			if(pGameModeBase && Game::IsLocalRaceGameMode(pGameModeBase->GetID()) && 
 				eControlType == E_VEHICLE_CONTROL_TYPE_PLAYER && levelState.mNumViewports == levelState.mNumCars)
 			{
 				bool lastPlayerRemaining = true;

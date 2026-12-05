@@ -82,7 +82,7 @@ function Init()
 	if UIEnums.CurrentPlatform == UIEnums.Platform.PC then
 		-- [Blur2PC] retail Blur PC: Keyboard (1) then the controller configuration (2), both left out in a
 		-- split-screen race; audio and graphics move to 3 and 4
-		if UIGlobals.IsIngame == false or IsSplitScreen() == false then
+		if UIGlobals.IsIngame == false or IsSplitScreen() == false or IsSingleRace() == true then	-- [BlurRebuilt] T276: one player
 			Mp_SetupMenuItemHelpText( GUI.MenuId, 1,	UIText.CMN_OPT_CONTROL,			UIText.CMN_HLP_OPT_KEYBOARD,			"Keyboard_Mouse",		"common_icons" )
 			Mp_SetupMenuItemHelpText( GUI.MenuId, 2,	UIText.CMN_OPT_CONTROLS_CONFIG,	UIText.CMN_HLP_OPT_CONTROLS_CONFIG,		controller_icon_string,	"common_icons" )
 		end
@@ -94,7 +94,7 @@ function Init()
 	
 	local show_audio_image = true
 	
-	if UIGlobals.IsIngame == true and IsSplitScreen() == true and Profile.GetPrimaryPad() ~= UIGlobals.splitscreen_primary_pad_original then
+	if UIGlobals.IsIngame == true and IsSplitScreen() == true and IsSingleRace() == false and Profile.GetPrimaryPad() ~= UIGlobals.splitscreen_primary_pad_original then	-- [BlurRebuilt] T276
 		show_audio_image = false
 	end
 	

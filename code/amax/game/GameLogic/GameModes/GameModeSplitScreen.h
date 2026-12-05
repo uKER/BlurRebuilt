@@ -64,10 +64,14 @@ public:
 private:
 	void UpdateScores(const Game::C_LevelResult& results, const Game::C_LevelState& levelState);
 
+protected:
+	// [BlurRebuilt] T276: protected (and AI count virtual) so C_GameModeSingleRace can extend them
 	void OnSetupRace( lua_State* pState );
 	void OnSetupLevelState( lua_State* pState, C_LevelState& levelState );
 
-	const int CalculateNumberOfAIToAdd(const C_LevelState& levelState ) const;
+	virtual const int CalculateNumberOfAIToAdd(const C_LevelState& levelState ) const;
+
+private:
 	void PadAI( C_LevelState& levelState, const int noAIToAdd );		//CONST FAIL - Can't be const as eventually it calls Random() which needs to update its seed...sorry :-[
 	void CreateAIPaddingVehicle(const VehicleList& validVehicles, C_LevelState& levelState, const int levelStateCarIndex);		//CONST FAIL - Can't be const as eventually it calls Random() which needs to update its seed...sorry :-[
 

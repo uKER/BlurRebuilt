@@ -15,6 +15,7 @@
 #include <GameLogic/GameModes/GameModeOnline.h>
 #include <GameLogic/GameModes/GameModeSplitScreen.h>
 #include <GameLogic/GameModes/GameModeSystemLink.h>
+#include <GameLogic/GameModes/GameModeSingleRace.h>
 
 
 namespace Game
@@ -35,6 +36,7 @@ public:
 		mGameModes.PushBack(&mGameModeOnline);
 		mGameModes.PushBack(&mGameModeSplitScreen);
 		mGameModes.PushBack(&mGameModeSystemLink);
+		mGameModes.PushBack(&mGameModeSingleRace);	// [BlurRebuilt] T276
 	};
 
 	inline C_GameModeBase* operator() (E_GameMode gm)
@@ -54,6 +56,7 @@ private:
 	C_GameModeOnline		mGameModeOnline;
 	C_GameModeSplitScreen	mGameModeSplitScreen;
 	C_GameModeSystemLink	mGameModeSystemLink;
+	C_GameModeSingleRace	mGameModeSingleRace;	// [BlurRebuilt] T276
 };
 
 extern C_GameModeStore gGameModeStore;

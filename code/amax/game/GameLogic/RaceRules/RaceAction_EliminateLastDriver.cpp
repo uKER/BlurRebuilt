@@ -36,7 +36,7 @@ namespace Game
 			{
 				//Update number of players to be eliminated this time
 				Game::C_GameModeBase *pGameModeBase = C_GameApp::GetInstance()->GetRaceBookLayer()->GetGameModePtr();
-				if(pGameModeBase->GetID() == Game::E_GameMode_SplitScreen)
+				if(Game::IsLocalRaceGameMode(pGameModeBase->GetID()))	// [BlurRebuilt] T276: single race too
 				{
 					int numVehicles = C_GameApp::GetInstance()->GetRaceBookLayer()->GetRaceLogicLayer()->GetNumVehicles();
 					int numEliminated = C_RaceRulesManager::Instance().GetNumEliminated();
@@ -83,7 +83,7 @@ namespace Game
 		int numToEliminate;
 
 		//Splitscreen for Last Man Standing - Until a quarter of the vehicles remain we eliminate half
-		if(pGameModeBase->GetID() == Game::E_GameMode_SplitScreen 
+		if(Game::IsLocalRaceGameMode(pGameModeBase->GetID())
 			&& numVehicles + mEliminatedThisFrame - numEliminated > (numVehicles + mEliminatedThisFrame) * (g_PercentageOfCarsToEliminate / 2.0f))
 		{
 			numToEliminate = (int)(float(numVehicles + mEliminatedThisFrame - numEliminated) * g_PercentageOfCarsToEliminate);
@@ -106,7 +106,7 @@ namespace Game
 
 			if(mEliminatedThisFrame == numToEliminate)
 			{
-				if(pGameModeBase->GetID() == Game::E_GameMode_SplitScreen)
+				if(Game::IsLocalRaceGameMode(pGameModeBase->GetID()))	// [BlurRebuilt] T276: single race too
 				{
 					if (mTimer>20.f)
 					{
@@ -126,11 +126,11 @@ namespace Game
 
 			C_RaceRulesManager::Instance().IncrementNumEliminated();
 
-			if ( C_GameApp::GetInstance()->GetRaceBookLayer()->GetGameMode() == E_GameMode_SplitScreen )
+			if ( Game::IsLocalRaceGameMode(C_GameApp::GetInstance()->GetRaceBookLayer()->GetGameMode()) )	// [BlurRebuilt] T276: single race too
 			{
 				if(pGameModeBase)
 				{
-					if(pGameModeBase->GetID() == Game::E_GameMode_SplitScreen)
+					if(Game::IsLocalRaceGameMode(pGameModeBase->GetID()))	// [BlurRebuilt] T276: single race too
 					{
 						Game::C_Game::GetInstance()->GetLevelState().mCars[carIdx].mState = E_VEHICLE_STATE_ELIMINATED;
 					}

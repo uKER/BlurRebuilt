@@ -1,4 +1,9 @@
 function IsSplitScreen()
+	-- [BlurRebuilt] T276: Single Race is a one-player local race run through the split screen code
+	if Amax.GetGameMode() == UIEnums.GameMode.SingleRace then
+		return true
+	end
+
 	return ( ( Amax.GetGameMode() == UIEnums.GameMode.SplitScreen ) and ( Amax.IsGameModeSplitScreen() == true ) )
 end
 

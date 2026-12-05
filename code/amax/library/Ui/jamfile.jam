@@ -91,6 +91,7 @@ UiLayer.cpp
 UiPostProcessBuffer.cpp
 UiRenderBuffer.cpp
 UiXtConfig.cpp
+UiXtClones.cpp
 Game/UiPhotoMode.cpp
 Game/Gadgets/UIAmaxGraphic.cpp
 Game/Gadgets/UIAmaxLight.cpp

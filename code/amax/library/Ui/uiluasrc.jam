@@ -11,6 +11,7 @@ LUASRC =
 ../Library/Ui/Game/Lua_Scripts/Screens/FriendsList.lua
 ../Library/Ui/Game/Lua_Scripts/Screens/GuiBank.lua
 ../Library/Ui/Game/Lua_Scripts/Screens/SsGuiBank.lua
+../Library/Ui/Game/Lua_Scripts/Screens/SinglePlayer/SingleRace/SrGUIBank.lua
 ../Library/Ui/Game/Lua_Scripts/Screens/SpGuiBank.lua
 ../Library/Ui/Game/Lua_Scripts/Screens/MpGuiBank.lua
 ../Library/Ui/Game/Lua_Scripts/Screens/InfoLines.lua
@@ -140,4 +141,9 @@ LUASRC =
 ../Library/Ui/Game/Lua_Scripts/Screens/SinglePlayer/Ingame/SpFriendDemand.lua
 ../Library/Ui/Game/Lua_Scripts/Screens/SinglePlayer/SpShowLeaderboard.lua
 ../Library/Ui/Game/Lua_Scripts/Screens/SinglePlayer/SpCarouselLeaderboard.lua
+../Library/Ui/Game/Lua_Scripts/Screens/SinglePlayer/SingleRace/SrLobby.lua
+../Library/Ui/Game/Lua_Scripts/Screens/SinglePlayer/SingleRace/SrRaceSettings.lua
+../Library/Ui/Game/Lua_Scripts/Screens/SinglePlayer/SingleRace/SrRaceSettingsAdvanced.lua
+../Library/Ui/Game/Lua_Scripts/Screens/SinglePlayer/SingleRace/SrRaceSettingsPowerups.lua
+../Library/Ui/Game/Lua_Scripts/Screens/SinglePlayer/SingleRace/SrGarage.lua
 ;

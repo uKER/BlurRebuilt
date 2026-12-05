@@ -135,7 +135,7 @@ C_MultiplayerAward::MultiplayerAwardStatInformation C_MultiplayerAward::Calculat
 	U8 winnerPosition = 0;
 	bool isSplitscreen = false;
 	Game::C_GameModeBase *pGameModeBase = C_GameApp::GetInstance()->GetRaceBookLayer()->GetGameModePtr();
-	if(pGameModeBase && pGameModeBase->GetID() == Game::E_GameMode_SplitScreen)
+	if(pGameModeBase && Game::IsLocalRaceGameMode(pGameModeBase->GetID()))	// [BlurRebuilt] T276: single race too
 	{
 		isSplitscreen = true;
 	}
@@ -455,7 +455,7 @@ void C_MultiplayerAwards::TallyUpWinsPerPlayer( Btl::Vector< Btl::Vector<UI::E_M
 	BIZ_ASSERT_MSG(numPlayers >= 1 ,"C_MultiplayerAwards::TallyUpNumWinsPerPlayer() < Num players is zero...");
 	bool isSplitscreen = false;
 	Game::C_GameModeBase *pGameModeBase = C_GameApp::GetInstance()->GetRaceBookLayer()->GetGameModePtr();
-	if(pGameModeBase && pGameModeBase->GetID() == Game::E_GameMode_SplitScreen)
+	if(pGameModeBase && Game::IsLocalRaceGameMode(pGameModeBase->GetID()))	// [BlurRebuilt] T276: single race too
 	{
 		isSplitscreen = true;
 	}
