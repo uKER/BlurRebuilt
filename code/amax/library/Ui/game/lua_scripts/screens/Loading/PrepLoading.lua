@@ -65,7 +65,7 @@ function End()
 	
 	Camera_UseInGame()
 
-	if Amax.IsGameModeSplitScreen() == true then
+	if IsSplitScreen() == true then	-- [BlurRebuilt] T276: split screen and single race
 		Multiplayer.SetupLevelState( UIGlobals.Splitscreen )
 		
 	elseif Amax.IsGameModeMultiplayer() == true then

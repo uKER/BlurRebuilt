@@ -895,7 +895,7 @@ static S32 SplitscreenResetScores( lua_State* pState )
 	Game::C_GameModeBase *pGameModeBase = C_GameApp::GetInstance()->GetRaceBookLayer()->GetGameModePtr();
 	if(pGameModeBase)
 	{
-		if(pGameModeBase->GetID() == Game::E_GameMode_SplitScreen)
+		if(Game::IsLocalRaceGameMode(pGameModeBase->GetID()))	// [BlurRebuilt] T276: single race too
 		{
 			Game::C_GameModeSplitScreen* pGameMode = (Game::C_GameModeSplitScreen*)pGameModeBase;
 			pGameMode->ResetScoring();
@@ -917,7 +917,7 @@ static S32 GetSplitscreenScores( lua_State* pState )
 	Game::C_GameModeBase *pGameModeBase = C_GameApp::GetInstance()->GetRaceBookLayer()->GetGameModePtr();
 	if(pGameModeBase)
 	{
-		if(pGameModeBase->GetID() == Game::E_GameMode_SplitScreen)
+		if(Game::IsLocalRaceGameMode(pGameModeBase->GetID()))	// [BlurRebuilt] T276: single race too
 		{
 			Game::C_GameModeSplitScreen* pGameModeSplitScreen = (Game::C_GameModeSplitScreen*)pGameModeBase;
 
@@ -1604,6 +1604,29 @@ static S32 GetSplitscreenVehicles( lua_State* pState )
 		}
 	}
 
+	return 1;
+}
+
+// [BlurRebuilt] T276: IsRaceCarClassValid( vehicle_id )
+// True when the vehicle's class is allowed by the current custom race's car class setting.
+// Used by the Single Race car picker, which lists career vehicles rather than the split screen list.
+static S32 IsRaceCarClassValid( lua_State* pState )
+{
+	bool bValid = false;
+
+	if ( lua_type( pState, 1 ) == LUA_TNUMBER )
+	{
+		Game::C_GameModeBase* pBase = C_GameApp::GetInstance()->GetRaceBookLayer()->GetGameModePtr();
+		const AmaxVehicle* pVehicle = C_GameVehicleData::Instance().mVehicles[ (GAMEDATA_ID)lua_tointeger( pState, 1 ) ];
+
+		if ( pBase && pBase->IsMultiplayer() && pVehicle )
+		{
+			Game::C_GameModeMultiPlayer* pGameMode = (Game::C_GameModeMultiPlayer*)pBase;
+			bValid = pGameMode->IsCarClassValid( pVehicle->carClass );
+		}
+	}
+
+	lua_pushboolean( pState, bValid );
 	return 1;
 }
 
@@ -4712,6 +4735,7 @@ static const luaL_reg multiplayer[] =
 	{ "GetCurrentCarClass",				GetCurrentCarClass },
 	{ "GetSplitscreenVehicles",			GetSplitscreenVehicles },
 	{ "GetSplitscreenResprays",			GetSplitscreenResprays },
+	{ "IsRaceCarClassValid",			IsRaceCarClassValid },		// [BlurRebuilt] T276
 	{ "GetGarage",						GetGarage },
 	{ "ShowAllGarage",					ShowAllGarage },
 	{ "CanChooseVehicles",				CanChooseVehicles },

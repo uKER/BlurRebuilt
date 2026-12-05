@@ -935,6 +935,7 @@ C_ProfileBase* C_GameProfile::GetCurrentInGameProfile()
 	case E_GameMode_Online:
 	case E_GameMode_SystemLink:
 	case E_GameMode_SplitScreen:
+	case E_GameMode_SingleRace:	// [BlurRebuilt] T276
 		{
 			return &mMultiplayerProfile;
 		}

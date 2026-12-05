@@ -163,6 +163,7 @@ public:
 		E_RwCarouselBranch_Options,
 		E_RwCarouselBranch_Stickers,
 		E_RwCarouselBranch_Leaderboards,
+		E_RwCarouselBranch_SingleRace,	// [BlurRebuilt] T276
 		E_RwCarouselBranch_Count,
 	};
 

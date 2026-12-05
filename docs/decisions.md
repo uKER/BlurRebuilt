@@ -75,3 +75,11 @@ T268 scope clarification (2026-10-24, accepted user request): also include the d
 T268 scope clarification (2026-10-24, accepted user request): include the loading backdrop used when exiting a race via Esc. Continue the same base ownership and upward propagation; retain the existing loading screen selection and transition.
 
 T268 review accepted (2026-10-24): user explicitly requested "Commit and propagate." The previous hold is lifted for the verified exit-fade and race-finish follow-up. Commit in Blur1PC and merge through all active upper branches; no push.
+
+## D38 - Single Race is a Single Player mode with its own screens and assets
+
+Status: accepted (user, 2026-12-03; T276). Single Race is a new game mode tied to Single Player, not a Split Screen variant. Its lobby, race-settings screens and car picker are new Lua screens with layout records of their own, made as copies of the retail Split Screen lobby/settings and Career garage records (option C: copies are generated from the player's own data, nothing retail-derived is shipped; a project tool produces the same copies for development). The carousel entry reads "single race" in lowercase like the other entries; its description uses normal capitalisation.
+
+Implementation detail (accepted 2026-12-04: the user built and checked it in game): the copies are built in memory from `gamedata\Xt\UI.bin` at every start-up and opened as a second pack, instead of being written to a file on first launch; this avoids writing into a possibly read-only install folder and cannot go stale. The new text is BlurRebuilt's own and is compiled into the executable as a loc table built in memory, so there is no extra file to ship.
+
+Race path (2026-12-05): the race itself runs through the split screen code with one player. `C_GameModeSingleRace` derives from `C_GameModeSplitScreen` and only replaces the AI count (the "opponents" setting, 0-19); engine checks that mean "local race, not network" use `Game::IsLocalRaceGameMode`, and Lua `IsSplitScreen()` is true for Single Race. The front-end screens (lobby, settings, car picker) are Single Race's own; the in-race and results screens are the split screen ones. The lobby is the "single race" app of the Single Player carousel and the game mode is Single Race only while that app is open.

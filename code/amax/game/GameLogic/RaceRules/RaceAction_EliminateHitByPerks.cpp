@@ -44,7 +44,7 @@ namespace Game
 		}
 
 		bool IsInSplitScreenMode = false;
-		if(C_GameApp::GetInstance()->GetRaceBookLayer()->GetGameMode() == E_GameMode_SplitScreen)
+		if(Game::IsLocalRaceGameMode(C_GameApp::GetInstance()->GetRaceBookLayer()->GetGameMode()))	// [BlurRebuilt] T276: single race too
 		{
 			IsInSplitScreenMode = true;
 		}
@@ -146,12 +146,12 @@ namespace Game
 			for( int i = 0; i < levelResult.mCars[carIdx].mPassedRule.Size(); i++ )
 				levelResult.mCars[carIdx].mPassedRule[i] = false;
 
-			if ( C_GameApp::GetInstance()->GetRaceBookLayer()->GetGameMode() == E_GameMode_SplitScreen )
+			if ( Game::IsLocalRaceGameMode(C_GameApp::GetInstance()->GetRaceBookLayer()->GetGameMode()) )	// [BlurRebuilt] T276: single race too
 			{
 				Game::C_GameModeBase *pGameModeBase = C_GameApp::GetInstance()->GetRaceBookLayer()->GetGameModePtr();
 				if(pGameModeBase)
 				{
-					if(pGameModeBase->GetID() == Game::E_GameMode_SplitScreen)
+					if(Game::IsLocalRaceGameMode(pGameModeBase->GetID()))	// [BlurRebuilt] T276: single race too
 					{
 						Game::C_Game::GetInstance()->GetLevelState().mCars[carIdx].mState = E_VEHICLE_STATE_ELIMINATED;
 					}

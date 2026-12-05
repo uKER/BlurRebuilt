@@ -194,7 +194,8 @@ function PostInit()
 		GUI.mp_fan_msg_activate_in[i] = -1
 
 		-- Perks
-		if IsSplitScreen() == true then
+		-- [BlurRebuilt] T276: Single Race (one viewport) keeps the perks behind the car, as single player
+		if IsSplitScreen() == true and IsSingleRace() == false then
 			local id = 	UIButtons.FindChildByName( inter_3d, "Perks_MainHUD" )
 
 			-- Flatten them
@@ -404,47 +405,68 @@ function PostInit()
 		end
 		
 		if IsSplitScreen() == true then
-			-- Don't wobble HUD
-			UIButtons.SetActive( clone_2d, false )
-			UIButtons.SetActive( clone_3d, false )
+			-- [BlurRebuilt] T276: Single Race has one full-screen viewport, so it keeps the single player
+			-- HUD look (wobble, colours, rear view mirror, no race line) and only takes the split screen
+			-- finished / wrecked handling below.
+			local single_race = IsSingleRace()
+
+			if single_race == false then
+				-- Don't wobble HUD
+				UIButtons.SetActive( clone_2d, false )
+				UIButtons.SetActive( clone_3d, false )
+			end
 			
 			-- Turn off fan damands root
 			UIButtons.SetActive( UIButtons.FindChildByName( fan_msg, "bra_FanDemandRoot" ), false )
 			UIButtons.SetActive( clone_fades[ 3 ], false )
 			
-			-- Race line
-			local race_line = UIButtons.CloneXtGadgetByName( "hud_objects", "Ss_RaceLine_Main" )
-			-- size to safe area
-			local sx, sy, sz = UIButtons.GetSize( race_line )
-			UIButtons.ChangeSize( race_line, Screen.safe.width, sy, sz )
-			
-			-- Change colours to suit VP
-			local pad = UIGlobals.Splitscreen.players[ i ].pad
-			local colour = UIGlobals.Splitscreen.colours[ pad ]
-			--local inv_colour = UIGlobals.Splitscreen.inv_colours[ pad ]
-			local inv_colour = "Support_4"
-			
-			UIButtons.SwapColour( inter_2d, "Main_1", colour )
-			UIButtons.SwapColour( clone_3d, "Main_1", colour )
-			
-			-- minimap colours
-			UIButtons.SetXtVar( mini_map_id, "colour_you", colour )
-			UIButtons.ChangeColour( UIButtons.FindChildByName( map_dmy, "shp_MiniMapRoad" .. player_index ), inv_colour )
-			
-			-- move fan messaging a bit
-			local x, y, z = UIButtons.GetPosition( fan_msg )
-			UIButtons.ChangePosition( fan_msg, x, y - 57, z )
-			
-			-- add health bar
-			local health_SS = UIButtons.CloneXtGadgetByName( "hud_objects", "Mirror_Root_SS" )
-			UIButtons.SetParent( health_SS, inter_2d, UIEnums.Justify.TopCentre )
-			
-			local x, y, z = UIButtons.GetPosition( health_SS )
-			UIButtons.ChangePosition( health_SS, x, y - 10, z )
-			
-			-- scale targeting
-			local targeting = UIButtons.FindChildByName( inter_3d, "targeting" )
-			UIButtons.ChangeScale( targeting, 0.725, 0.725, 1 )
+			if single_race == true then
+				-- Add Mirror (as the single viewport HUD below)
+				local mirror = UIButtons.CloneXtGadgetByName( "hud_objects", "Mirror_Root" )
+				UIButtons.SetParent( mirror, inter_2d, UIEnums.Justify.TopCentre )
+				
+				if IsWideScreen() == false then	-- [Blur2PC] retail: IsWideScreen
+					local sx, sy = UIButtons.GetScale( mirror )
+					local scale = 0.75
+					UIButtons.ChangeScale( mirror, sx * scale, sy * scale )
+					local px, py = UIButtons.GetPosition( mirror )
+					UIButtons.ChangePosition( mirror, px, py + (10 * HUD.GetScreenScale()) )
+				end
+			else
+				-- Race line
+				local race_line = UIButtons.CloneXtGadgetByName( "hud_objects", "Ss_RaceLine_Main" )
+				-- size to safe area
+				local sx, sy, sz = UIButtons.GetSize( race_line )
+				UIButtons.ChangeSize( race_line, Screen.safe.width, sy, sz )
+				
+				-- Change colours to suit VP
+				local pad = UIGlobals.Splitscreen.players[ i ].pad
+				local colour = UIGlobals.Splitscreen.colours[ pad ]
+				--local inv_colour = UIGlobals.Splitscreen.inv_colours[ pad ]
+				local inv_colour = "Support_4"
+				
+				UIButtons.SwapColour( inter_2d, "Main_1", colour )
+				UIButtons.SwapColour( clone_3d, "Main_1", colour )
+				
+				-- minimap colours
+				UIButtons.SetXtVar( mini_map_id, "colour_you", colour )
+				UIButtons.ChangeColour( UIButtons.FindChildByName( map_dmy, "shp_MiniMapRoad" .. player_index ), inv_colour )
+				
+				-- move fan messaging a bit
+				local x, y, z = UIButtons.GetPosition( fan_msg )
+				UIButtons.ChangePosition( fan_msg, x, y - 57, z )
+				
+				-- add health bar
+				local health_SS = UIButtons.CloneXtGadgetByName( "hud_objects", "Mirror_Root_SS" )
+				UIButtons.SetParent( health_SS, inter_2d, UIEnums.Justify.TopCentre )
+				
+				local x, y, z = UIButtons.GetPosition( health_SS )
+				UIButtons.ChangePosition( health_SS, x, y - 10, z )
+				
+				-- scale targeting
+				local targeting = UIButtons.FindChildByName( inter_3d, "targeting" )
+				UIButtons.ChangeScale( targeting, 0.725, 0.725, 1 )
+			end
 			
 			-- add finished stuff
 			local ss_finished_rb = UIButtons.CloneXtGadgetByName( "Multiplayer\\Ingame\\MpFinished.lua", "FinishedDummy" )
@@ -522,7 +544,7 @@ function PostInit()
 			local timer_root_id = HUD_SpCreateTimer( inter_2d, "HUD_0_MP_TIMEOUT", i )	-- timeout is the same for all players
 			
 			-- shift and scale in splitscreen
-			if IsSplitScreen() == true then
+			if IsSplitScreen() == true and IsSingleRace() == false then	-- [BlurRebuilt] T276: Single Race has the mirror, place as network races
 				UIButtons.ChangePosition( timer_root_id, nil, Select( ( GUI.num_players == 2 ), 29, 11 ), nil, true )
 				UIButtons.ChangeScale( timer_root_id, 0.625, 0.625, 1 )
 			end
