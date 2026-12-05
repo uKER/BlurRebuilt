@@ -14,6 +14,7 @@
 
 #include "UiManager.h"
 #include "UiXtConfig.h"
+#include "UiXtClones.h"	// [Blur2PC] Single Race layout records
 
 #include <Camera2/Camera.h>
 #include <Display/Bundler/Bundler.h>
@@ -215,6 +216,10 @@
 #endif
 
 Debug::Bool g_UiRunDeferred("UI.MultiThreaded", false);
+
+// [Blur2PC] Single Race: the pack holding the Single Race screens' layout records (UiXtClones)
+static XtPack* s_pSingleRaceLayoutPack = NULL;
+static XtDb* s_pSingleRaceLayoutDb = NULL;
 
 Debug::Float g_UiDebugAudioEqDamp( "UI.Render.AudioEqDamp", 25.0f, Debug::Range( 0.0f, 100.0f ) );
 
@@ -1149,6 +1154,9 @@ C_UiManager::C_UiManager( const U32 sInitParam ) :
 	// load in sorcery definitions
 	MEMORY_TRACKER_PUSH("ui.xt");
 	g_UIXt.LoadDefinitions( "gamedata\\Xt\\UI.bin", C_GameApp::GetInstance()->GetGlobalXtDatabase() );
+	// [Blur2PC] Single Race: renamed copies of retail screen records for the Single Race screens
+	s_pSingleRaceLayoutDb = C_GameApp::GetInstance()->GetGlobalXtDatabase();
+	s_pSingleRaceLayoutPack = UiXtClones::Open( "gamedata\\Xt\\UI.bin", s_pSingleRaceLayoutDb );
 	MEMORY_TRACKER_POP("ui.xt");
 
 	// Load any fonts defined in sorcery
@@ -1706,6 +1714,7 @@ void C_UiManager::CreateGameLuaEnums( lua_State* pState )
 		Lua::AddDataMember(pState, "Stickers",		E_RwCarouselBranch_Stickers );
 		Lua::AddDataMember(pState, "Leaderboards",	E_RwCarouselBranch_Leaderboards );
 		Lua::AddDataMember(pState, "Options",		E_RwCarouselBranch_Options );
+		Lua::AddDataMember(pState, "SingleRace",	E_RwCarouselBranch_SingleRace );	// [BlurRebuilt] T276
 	lua_rawset(pState,-3);
 
 	lua_pushstring(pState, "RwMpBranch");
@@ -1940,6 +1949,10 @@ C_UiManager::~C_UiManager()
 	gFont.Destroy();
 	gButtons.ExitCreator();
 	gSimple2D.Exit();
+
+	// [Blur2PC] Single Race layout records go before the UI.bin pack they were copied from
+	UiXtClones::Close( s_pSingleRaceLayoutDb, s_pSingleRaceLayoutPack );
+	s_pSingleRaceLayoutPack = NULL;
 
 	g_UIXt.Cleanup();
 

@@ -1114,7 +1114,7 @@ static S32 IsGameModeSplitScreen( lua_State* pState )
 
 static S32 ShouldDisablePosition( lua_State* pState )
 {
-	if(C_GameApp::GetInstance()->GetRaceBookLayer()->GetGameMode() == Game::E_GameMode_SplitScreen)
+	if(Game::IsLocalRaceGameMode(C_GameApp::GetInstance()->GetRaceBookLayer()->GetGameMode()))	// [BlurRebuilt] T276: single race too
 	{
 		bool AIOK = AIAmax::AmaxAIR::Instance().AllOK();
 		lua_pushboolean( pState, (!AIOK) );

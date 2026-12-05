@@ -117,6 +117,7 @@ GUIBank =
 UISystem.LoadLuaScript( "Screens\\NetworkBank.lua" )	-- Network
 UISystem.LoadLuaScript( "Screens\\SpGUIBank.lua" )		-- SinglePlayer
 UISystem.LoadLuaScript( "Screens\\SsGUIBank.lua" )		-- Splitscreen
+UISystem.LoadLuaScript( "Screens\\SinglePlayer\\SingleRace\\SrGUIBank.lua" )	-- [BlurRebuilt] T276: Single Race
 UISystem.LoadLuaScript( "Screens\\MpGUIBank.lua" )		-- Multiplayer
 UISystem.LoadLuaScript( "Screens\\InfoLines.lua" )
 --
@@ -463,7 +464,7 @@ function CanSave( profileIndex, ignore_do_not_save )
 	
 	-- in splitscreen we can only save on the primary pad that we origianlly had
 	-- things can go screwy if an original blagged host leaves and the control is given to a new pre-load profile
-	if IsSplitScreen() == true and profileIndex ~= UIGlobals.splitscreen_primary_pad_original then
+	if IsSplitScreen() == true and IsSingleRace() == false and profileIndex ~= UIGlobals.splitscreen_primary_pad_original then	-- [BlurRebuilt] T276
 		return false
 	end
 
@@ -1698,7 +1699,7 @@ function StartUiLoad( )
 	Amax.SendMessage(UIEnums.GameFlowMessage.StartUILoad)
 		
 	if UIGlobals.ReturnMode ~= UIEnums.ReturnMode.QuitSpGame and UIGlobals.ReturnMode ~= UIEnums.ReturnMode.QuitMpGame then
-		if Amax.GetGameMode() == UIEnums.GameMode.SinglePlayer then
+		if Amax.GetGameMode() == UIEnums.GameMode.SinglePlayer or IsSingleRace() == true then	-- [BlurRebuilt] T276
 			Amax.SetUICarToMultiplayer(false)
 		else
 			Amax.SetUICarToMultiplayer(true)
@@ -2381,7 +2382,7 @@ function ProfileSignedInOut( signed_in, index )
 	
 	local is_active_pad = false
 	
-	if IsSplitScreen() == true then
+	if IsSplitScreen() == true and IsSingleRace() == false then	-- [BlurRebuilt] T276: one player, as single player
 		is_active_pad = ( ( UIGlobals.ProfileState[ index ] == UIEnums.Profile.Blagged ) or ( UIGlobals.ProfileState[ index ] == UIEnums.Profile.GamerProfile ) )
 	elseif Amax.IsGameModeNetworked() == true then
 		is_active_pad = ( index == Profile.GetPrimaryPad() )
@@ -2888,7 +2889,7 @@ function SetupScreenTitle( textId, parent_id, icon_name, filename, layer, justif
 		UIButtons.SetAlphaIntensity( box_dummy_id, box_alpha, nil )
 	end
 
-	if Amax.GetGameMode() ~= UIEnums.GameMode.SinglePlayer then
+	if Amax.GetGameMode() ~= UIEnums.GameMode.SinglePlayer and IsSingleRace() == false then	-- [BlurRebuilt] T276: single player colours
 		UIButtons.SwapColour( dummy_id, "Main_2", "Support_1" )
 		UIButtons.SwapColour( dummy_id, "Main_1", "Support_1" )
 	end
@@ -2950,7 +2951,7 @@ function SetupBottomHelpBar( textId, parent_id, layer, do_not_offset, bar_alpha,
 		UIButtons.SetAlphaIntensity( bottom_bar_mid_id, bar_alpha, nil )
 	end
 	
-	if Amax.GetGameMode() ~= UIEnums.GameMode.SinglePlayer then
+	if Amax.GetGameMode() ~= UIEnums.GameMode.SinglePlayer and IsSingleRace() == false then	-- [BlurRebuilt] T276: single player colours
 		UIButtons.SwapColour( bottom_bar_dummy_id, "Main_2", "Support_1" )
 		UIButtons.SwapColour( bottom_bar_dummy_id, "Main_1", "Support_1" )
 	end

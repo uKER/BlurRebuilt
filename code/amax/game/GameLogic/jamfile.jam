@@ -181,6 +181,7 @@ GameModes/GameModeOnline.cpp
 GameModes/GameModeSinglePlayer.cpp
 GameModes/GameModeSplitScreen.cpp
 GameModes/GameModeSystemLink.cpp
+GameModes/GameModeSingleRace.cpp
 InGameCarInfoManager.cpp
 InGameStartLineInfoManager.cpp
 InGameDialogueManager/InGameDialogueManager.cpp

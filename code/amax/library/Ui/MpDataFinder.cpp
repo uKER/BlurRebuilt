@@ -815,7 +815,7 @@ const WCHAR* C_MpDataFinder::GetVariableText( const char* pVariableName )
 		pVariableName += 11;
 
 		//Get the game mode
-		if( C_GameApp::GetInstance()->GetRaceBookLayer()->GetGameModePtr()->GetID() != Game::E_GameMode_SplitScreen )
+		if( !Game::IsLocalRaceGameMode(C_GameApp::GetInstance()->GetRaceBookLayer()->GetGameModePtr()->GetID()) )	// [BlurRebuilt] T276: single race too
 			return L"";
 
 		Game::C_GameModeSplitScreen* pGameMode = (Game::C_GameModeSplitScreen*)C_GameApp::GetInstance()->GetRaceBookLayer()->GetGameModePtr();

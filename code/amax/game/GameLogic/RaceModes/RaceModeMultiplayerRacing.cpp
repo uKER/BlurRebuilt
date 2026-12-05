@@ -83,7 +83,7 @@ void C_RaceModeMultiplayer_Racing::MpMode_Update()
 		break;
 	}
 
-	if(m_GameMode == E_GameMode_SplitScreen)
+	if(Game::IsLocalRaceGameMode((Game::E_GameMode)m_GameMode))	// [BlurRebuilt] T276: single race too
 	{
 		CheckForSplitscreenElimination(); 
 

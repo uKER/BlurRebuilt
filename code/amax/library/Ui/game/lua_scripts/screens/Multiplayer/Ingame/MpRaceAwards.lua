@@ -39,7 +39,7 @@ function Init()
 	end
 
 	-- only for online ranked games
-	if Amax.GetGameMode() ~= UIEnums.GameMode.SplitScreen then
+	if IsSplitScreen() == false then	-- [BlurRebuilt] T276: not for single race either
 		-- no game invites until sesison has ended and stats written.
 		net_EnableGlobalUpdate( false )
 		
@@ -94,7 +94,7 @@ function FrameUpdate( time )
 	end
 
 	-- only for online ranked games
-	if Amax.GetGameMode() ~= UIEnums.GameMode.SplitScreen then
+	if IsSplitScreen() == false then	-- [BlurRebuilt] T276: not for single race either
 		if GUI.can_leave == false then
 			GUI.scoreboard_writetime = GUI.scoreboard_writetime + time
 			

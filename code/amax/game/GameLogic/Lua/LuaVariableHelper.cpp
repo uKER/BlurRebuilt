@@ -95,6 +95,7 @@ XT_TYPE( Game::E_GameMode, "GameMode" )
 	XT_OPTION( Game::E_GameMode_Online,			"Online" )
 	XT_OPTION( Game::E_GameMode_SplitScreen,	"SplitScreen" )
 	XT_OPTION( Game::E_GameMode_SystemLink,		"SystemLink" )
+	XT_OPTION( Game::E_GameMode_SingleRace,		"SingleRace" )	// [BlurRebuilt] T276
 XT_END_TYPE
 
 XT_TYPE( Game::E_RaceMode, "RaceMode" )

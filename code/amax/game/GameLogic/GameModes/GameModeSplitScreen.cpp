@@ -170,7 +170,7 @@ void C_GameModeSplitScreen::StartRace()
 	C_GameProfileManager::Instance().GetPrimaryProfile()->mRetryingEvent=false;
 
 	// Ensure camera changes not allowed until race properly started
-	if(C_GameApp::GetInstance()->GetRaceBookLayer()->GetGameMode() == Game::E_GameMode_SplitScreen)
+	if(Game::IsLocalRaceGameMode(C_GameApp::GetInstance()->GetRaceBookLayer()->GetGameMode()))	// [BlurRebuilt] T276
 	{	
 		//stop the level being black on the bowl
 		if(!( AIAmax::AmaxAIR::Instance().AllOK() ) )

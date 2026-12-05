@@ -383,7 +383,7 @@ void C_RaceModeMultiplayer::StartLevel()
 
 	Game::C_LevelState* pLevelState = GetLevelState();
 
-	mIsNetworkGame = (C_GameApp::GetInstance()->GetRaceBookLayer()->GetGameMode() == E_GameMode_SplitScreen) ? false : true;
+	mIsNetworkGame = Game::IsLocalRaceGameMode(C_GameApp::GetInstance()->GetRaceBookLayer()->GetGameMode()) ? false : true;	// [BlurRebuilt] T276: single race too
 
 	Game::C_LevelResult& results = C_Game::GetInstance()->GetLevelResult();
 	results.Clear();
@@ -1154,7 +1154,7 @@ void C_RaceModeMultiplayer::VehicleFinished(const U8 p_Index, Game::E_VEHICLE_ST
 			//	Flag to the UI that it's time to go to the Vehicle Results screen
 			mPrimaryVehicleFinished = true;
 
-			if(C_GameApp::GetInstance()->GetRaceBookLayer()->GetGameMode() == Game::E_GameMode_SplitScreen)
+			if(Game::IsLocalRaceGameMode(C_GameApp::GetInstance()->GetRaceBookLayer()->GetGameMode()))	// [BlurRebuilt] T276: single race too
 			{
 				forceTimeout = true;
 				NetVehicleIndexStack localVehicles;
