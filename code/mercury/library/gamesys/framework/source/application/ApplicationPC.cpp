@@ -1556,6 +1556,7 @@ bool C_Application::ResetDevice()
 // retail ApplyGraphicsOptions (0x0084ab80)
 void C_Application::ApplyGraphicsOptions(const S32 resolutionIndex, const S32 multisampleIndex, const bool windowed, const bool vsync)
 {
+	const bool returningToWindow = windowed && !m_Windowed; // [Blur2PC] T278
 	bool reset = false;
 	bool multisampleChanged = false;
 
@@ -1664,6 +1665,16 @@ void C_Application::ApplyGraphicsOptions(const S32 resolutionIndex, const S32 mu
 
 	if(reset)
 		ResetDevice();
+
+	// [Blur2PC] T278: before Reset the fullscreen desktop can clip the
+	// decorated window. Restore the saved client area on the normal desktop.
+	if(returningToWindow)
+	{
+		MoveWindowToClientRect();
+		RECT client;
+		if(GetClientRect(m_Window.m_hWnd, &client) && client.right == (LONG)m_Window.m_W && client.bottom == (LONG)m_Window.m_H)
+			m_TrackWindowSize = true;
+	}
 
 	ShowCursorForWindowMode();
 }

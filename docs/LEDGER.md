@@ -862,3 +862,7 @@ Found in BlurX / belongs to Blur1PC. User approved foreground tests and local pr
 ## 2026-12-12 - T278 - Detect display changes before submitting work
 
 Found in BlurX / belongs to Blur1PC. Traced both directions, corroborated with retail cooperative-level code and the pristine Present path. Release errsum 0. Next propagate locally and verify device recovery and presentation on the two approved foreground launchers.
+
+## 2026-12-12 - T278 - Restore saved client area on the restored desktop
+
+Found in BlurX / belongs to Blur1PC. Propagated 5d502225 through 203b2ddb, 1fd8d00f and acb392df. All four releases had zero errors and matched the installed pairs. BlurX racepost recovered the deferred device and a later loss without a red Present error. Reapply the saved client size after reset to address a measured 30-pixel height loss. Base Release errsum 0. Next verify the installed window bounds in both launchers.
