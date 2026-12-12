@@ -998,10 +998,12 @@ bool C_PCD3D9Device::Present()
 	// PNGs on this thread froze the game for tens of seconds (AGENTS.md rule 12).
 	Blur2PCRecordFrame(m_pd3dDevice);
 	const HRESULT hr = m_pd3dDevice->Present(NULL, NULL, NULL, NULL);
-	// [Blur2PC] log every non-OK present (bring-up diagnostics)
+	// [Blur2PC] T278: DEVICELOST is the normal D3D9 recovery signal below.
+	// Keep unexpected failures in the diagnostics and their own error budget.
+	if(hr != D3D_OK && hr != D3DERR_DEVICELOST)
 	{
 		static U32 s_presentFailures = 0;
-		if (hr != D3D_OK && s_presentFailures++ < 20)
+		if (s_presentFailures++ < 20)
 			LOGERROR(g_Log, "Present failed hr 0x%08x\n", (U32)hr);
 	}
 	switch(hr)
@@ -1013,6 +1015,8 @@ bool C_PCD3D9Device::Present()
 		break;
 	case D3DERR_DEVICELOST:
 		{
+			// [Blur2PC] T278: retain transition evidence in the automated trace.
+			Blur2PCAutomation::LogF("D3D9 Present reported device loss, scheduling recovery");
 			#ifdef DEBUG_OUTPUT_LOST_DEVICE
 			OutputDebugString("C_PCD3D9Device::ResetD3D9::Present - D3DERR_DEVICELOST\n"); 
 			#endif
