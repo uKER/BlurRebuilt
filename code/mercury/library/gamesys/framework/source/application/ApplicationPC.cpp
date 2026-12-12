@@ -171,8 +171,9 @@ bool C_Application::CanRender()
 
 	if(m_pDisplayDevice->GetLost())
 	{
-		ResetDevice();
-		return m_pDisplayDevice->CanRender();
+		// [Blur2PC] T278: a successful cooperative-level check cannot replace
+		// the back buffer and renderers when their recreation failed.
+		return ResetDevice() && !m_pDisplayDevice->GetLost() && m_pDisplayDevice->CanRender();
 	}
 
 	return true;
@@ -1519,6 +1520,9 @@ bool C_Application::ResetDevice()
 		if(!m_pDisplayDevice->CreateRenderersVolatile())
 		{
 			LOGWARN(g_Log, "Failed to create volatile display device renderers\n");
+			// [Blur2PC] T278: let a late device loss schedule another reset.
+			if(!m_pDisplayDevice->CanRender())
+				return false;
 		}
 	}
 

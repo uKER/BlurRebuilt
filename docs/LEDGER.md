@@ -854,3 +854,7 @@ The delivered base Release saved and reloaded a 4,003-byte profile after its SAV
 
 ## 2026-12-12 - T278 - Restore the selected fullscreen size after a window clamp
 Found in BlurX / belongs to Blur1PC. Reproduced unsupported mode -1 using base retail data, corrected the same-index transition in ApplicationPC.cpp. Private minimized before/after tests exited 0, corrected request 2560x1440 at 144 Hz, mode 23. _work/t278/test_after/front.png shows the windowed reset. Clean standard build errsum 0. Next check exclusive Alt+Enter on the interactive desktop after propagation. User authorized only this correction and local merges.
+
+## 2026-12-12 - T278 - Restore the D3D9 device before rendering
+
+Found in BlurX / belongs to Blur1PC. User approved foreground tests and local propagation of this fullscreen correction. Base private fault1 reached the menu after an injected second device loss. Clean x86 Release errsum 0. Next merge the shared fix through Blur1Multi, BlurX and BlurRebuilt and check the active desktop and window bounds.
