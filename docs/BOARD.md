@@ -77,4 +77,4 @@ Claim a task before working on it. One task per agent. Keep rows short; details 
 
 | T276 | PC | PC first save, photo count bound and safe settings writes; SaveSystem_pc.cpp, ApplicationPC.cpp | Codex PR9 | done | Found in PR 9 / Belongs to Blur1PC; phase docs | none |
 
-| T278 | M1 | Alt+Enter after a client size clamp. Found in BlurX / belongs to Blur1PC. | Codex | review | ApplicationPC.cpp, docs/{BOARD,analysis,LEDGER}.md | Mode selection verified, exclusive presentation needs an interactive check |
+| T278 | M1 | Alt+Enter mode selection and device loss during restoration. Found in BlurX / belongs to Blur1PC. | Codex | review | ApplicationPC.cpp, ApplicationBase.cpp, PCD3D9Device.cpp, docs/{BOARD,analysis,LEDGER}.md | Cooperative-level fault injection passed on retail data. Verify propagated foreground builds. |

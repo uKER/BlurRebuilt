@@ -878,6 +878,9 @@ bool C_ApplicationBase::BeginRender()
 	// [Blur2PC] retail BeginRender (0x0084dbe0): apply graphics settings changed through the debug variables
 	// or the window, then the view setup check the console path below also does
 	UpdateGraphicsSettings();
+	// [Blur2PC] T278: applying settings can lose the device after CanRender.
+	if(m_pDisplayDevice->GetLost())
+		return false;
 
 	if(m_ViewSetup != g_debugViewSetup)
 	{

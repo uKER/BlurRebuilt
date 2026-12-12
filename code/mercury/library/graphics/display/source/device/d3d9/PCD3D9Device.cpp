@@ -285,6 +285,9 @@ void C_PCD3D9Device::RenderWindowMask()
 
 bool C_PCD3D9Device::CreateDeviceVolatile()
 {
+	// [Blur2PC] T278: do not expose a partially restored device to BeginRender.
+	// The existing lost-device path retries once CanReset permits it.
+	SetLost(true);
 	if(!ResetD3D9())
 		return false;
 
@@ -320,6 +323,10 @@ bool C_PCD3D9Device::CreateDeviceVolatile()
 	// (ResizeWindows, 0x005acf50, has no direct caller: it runs from the obfuscated device creation)
 	ResizeWindows();
 
+	// [Blur2PC] A display change can also arrive during surface creation.
+	if(!CanRender())
+		return false;
+	SetLost(false);
 	return true;
 }
 
@@ -715,10 +722,11 @@ bool C_PCD3D9Device::ResetD3D9()
 			OutputDebugString("C_PCD3D9Device::ResetD3D9::Reset - D3D_OK\n"); 
 			#endif
 
-			SetLost(false);
-			SetValid(true);
+			// [Blur2PC] T278: a mode change can lose the device again before
+			// Reset returns. Reuse the retail cooperative-level check (0x005abd90)
+			// before creating any default-pool surfaces against that device.
+			return CanRender();
 		}
-		return true;
 	case D3DERR_DEVICELOST:
 		{
 			#ifdef DEBUG_OUTPUT_LOST_DEVICE
