@@ -375,3 +375,11 @@ The delivered base executable on retail PC data reported `NetServices.NetworkCon
 ## 2026-11-21 — T276 — First save, photo enumeration and graphics settings
 
 The PC save worker now writes the pending files after successfully creating their directory. The photo enumeration worker stops at the capacity of its result array. These entries are saved in-game Photo Mode shots. Graphics settings are flushed to a sibling file before replacement, retaining the previous XML if publication fails.
+
+## T278 - Alt+Enter on a clamped window (2026-12-12)
+
+Found in BlurX / belongs to Blur1PC. Reproduced on the base Release and retail PC data. The selected mode is 23, 2560x1440. MyCreateWindow sizes the device to the 2560x1421 client area that Windows granted. The selected index still says 23. The existing Alt+Enter path then requests 2560x1421 exclusive, which has no adapter mode (FindResolution returns -1).
+
+Retail 1.2 decompile in _work/ghidra/app_pc.c, WM_SYSKEYUP in 0x0084ae70, CreateWindow 0x0084aa40, ApplyGraphicsOptions 0x0084ab80, SetDisplaySize 0x0084a450. Retail skips explicit size selection when the same nonzero mode index is passed again. T278 intentionally extends the changed-mode behavior to the case where that index no longer describes the actual buffer on entry to exclusive fullscreen. It uses the enumerated width, height and refresh before placing the window. Index zero retains nearest-mode selection, and ordinary window sizing is unchanged.
+
+Private probe under _work/t278 called ApplyGraphicsOptions with the Alt+Enter arguments, suppressed window activation/style changes, logged requested mode, then forced the actual device reset to stay windowed. Before and after both start at 2560x1421. Test_before requests unsupported size 2560x1421. Test_after requests 2560x1440 144 Hz, index 23. The resulting 2560x1440 capture shows the menu. This checks mode choice and back-buffer recreation, not exclusive presentation or the separate earlier white-screen report. No settings file changes.

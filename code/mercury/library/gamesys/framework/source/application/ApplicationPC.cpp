@@ -1553,10 +1553,19 @@ void C_Application::ApplyGraphicsOptions(const S32 resolutionIndex, const S32 mu
 		m_Windowed = windowed;
 		m_DisplayDeviceParams.m_Windowed = windowed;
 
+		const Display::C_Resolution* pResolution = Display::g_Resolutions.GetResolution(m_ResolutionIndex);
+		// [Blur2PC] T278: Windows can clamp the initial client area while the saved
+		// mode index stays unchanged. Reapply that mode via retail SetDisplaySize
+		// (0x0084a450) before Alt+Enter passes a window-only size to D3D9 Reset.
+		if(!windowed && resolutionIndex != 0 && resolutionIndex == m_ResolutionIndex && pResolution &&
+			(m_DisplayDeviceParams.m_Width != pResolution->m_Width || m_DisplayDeviceParams.m_Height != pResolution->m_Height))
+		{
+			SetDisplaySize(pResolution->m_Width, pResolution->m_Height, pResolution->m_RefreshRate);
+		}
+
 		SetWindowLongA(m_Window.m_hWnd, GWL_STYLE, m_Window.m_Style);
 		MoveWindowToClientRect();
 
-		const Display::C_Resolution* pResolution = Display::g_Resolutions.GetResolution(m_ResolutionIndex);
 		RECT clientRect;
 		GetClientRect(m_Window.m_hWnd, &clientRect);
 		if(pResolution && ((S32)pResolution->m_Width != clientRect.right - clientRect.left || (S32)pResolution->m_Height != clientRect.bottom - clientRect.top))
