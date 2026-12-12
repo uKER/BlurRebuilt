@@ -851,3 +851,6 @@ Reproduced the false LAN gate in the delivered base game with retail data. Resto
 ## 2026-11-21 — T276 — First save, photo enumeration and graphics settings
 
 The delivered base Release saved and reloaded a 4,003-byte profile after its SAVE directory was moved aside. The same run enumerated 200 of 201 photo filenames. See _work/t276/game/automation.log. The shared settings write also passed locked-destination and writable-destination checks in the x64 integration run.
+
+## 2026-12-12 - T278 - Restore the selected fullscreen size after a window clamp
+Found in BlurX / belongs to Blur1PC. Reproduced unsupported mode -1 using base retail data, corrected the same-index transition in ApplicationPC.cpp. Private minimized before/after tests exited 0, corrected request 2560x1440 at 144 Hz, mode 23. _work/t278/test_after/front.png shows the windowed reset. Clean standard build errsum 0. Next check exclusive Alt+Enter on the interactive desktop after propagation. User authorized only this correction and local merges.
