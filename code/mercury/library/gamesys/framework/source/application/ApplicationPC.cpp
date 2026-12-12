@@ -88,6 +88,7 @@ C_AppWindow::~C_AppWindow()
 // C_Application
 
 C_Application* C_Application::s_pInstance = NULL;
+static bool s_DisplayChangePending = false; // [Blur2PC] T278: main window message pump and render thread
 
 C_Application::C_Application() :
 	m_Active(true),
@@ -168,6 +169,16 @@ bool C_Application::CanRender()
 	// back-buffer screenshots work; not in retail
 	if(IsIconic(m_Window.m_hWnd) && !Blur2PCAutomation::IsActive())
 		return false;
+
+	// [Blur2PC] T278: WM_DISPLAYCHANGE can arrive inside Reset, before D3D9
+	// reports a second device loss. Check once outside the message handler,
+	// before drawing. CanRender marks a lost device for the recovery below.
+	if(s_DisplayChangePending)
+	{
+		s_DisplayChangePending = false;
+		if(!m_pDisplayDevice->CanRender() && !m_pDisplayDevice->GetLost())
+			return false;
+	}
 
 	if(m_pDisplayDevice->GetLost())
 	{
@@ -763,6 +774,10 @@ LRESULT C_Application::MyWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM 
 	{
 		switch(uMsg)
 		{
+			case WM_DISPLAYCHANGE:
+				s_DisplayChangePending = true; // [Blur2PC] T278: no device calls during Reset
+				break;
+
 			case WM_PAINT:
 			{
 				#if DEBUG_OUTPUT_WINDOWS_MESSAGES
@@ -1502,7 +1517,16 @@ bool C_Application::ResetDevice()
 
 		if(!m_pDisplayDevice->CreateVolatile(m_DisplayDeviceParams))
 		{
-			LOGWARN(g_Log, "Failed to create volatile display device\n");
+			// [Blur2PC] A mode switch can defer recreation until the next
+			// cooperative-level check. Keep real resource failures visible.
+			if(s_DisplayChangePending && !m_pDisplayDevice->CanRender())
+			{
+				Blur2PCAutomation::LogF("Display change pending, deferring device recreation");
+			}
+			else
+			{
+				LOGWARN(g_Log, "Failed to create volatile display device\n");
+			}
 			return false;
 		}
 

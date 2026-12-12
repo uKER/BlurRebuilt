@@ -858,3 +858,7 @@ Found in BlurX / belongs to Blur1PC. Reproduced unsupported mode -1 using base r
 ## 2026-12-12 - T278 - Restore the D3D9 device before rendering
 
 Found in BlurX / belongs to Blur1PC. User approved foreground tests and local propagation of this fullscreen correction. Base private fault1 reached the menu after an injected second device loss. Clean x86 Release errsum 0. Next merge the shared fix through Blur1Multi, BlurX and BlurRebuilt and check the active desktop and window bounds.
+
+## 2026-12-12 - T278 - Detect display changes before submitting work
+
+Found in BlurX / belongs to Blur1PC. Traced both directions, corroborated with retail cooperative-level code and the pristine Present path. Release errsum 0. Next propagate locally and verify device recovery and presentation on the two approved foreground launchers.
