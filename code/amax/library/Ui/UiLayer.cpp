@@ -197,9 +197,14 @@ HRESULT C_UiLayer::Create( )
 		return 1;
 	}
 
+	// [Blur2PC] T278: the manager releases device ownership before this
+	// asynchronous layer builds its targets. Protect the whole group from
+	// a concurrent reset, as in the front-end transition below.
+	Display::Device()->AcquireThreadOwnership();
 	CreateBloom();
 	CreateRenderBuffer();
 	CreateFePostProcessBuffer();
+	Display::Device()->ReleaseThreadOwnership();
 
 	LightPaint_Init(32, 60);
 
