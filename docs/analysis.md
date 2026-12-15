@@ -401,3 +401,9 @@ Retail D3D9 CanRender (0x005abd90) and CanReset (0x005abd30) supply the state te
 ## T278 - Window height on return to the desktop, 2026-12-12
 
 Found in BlurX / belongs to Blur1PC. Same base window clamp as on entry. On a 3840x2160 desktop at 150 percent, the 2560x1440 fullscreen desktop cannot fit the requested decorated window. Both menu (installed2) and Marina (racepost) measured (597,250,3179,1746) before Alt+Enter and bottom 1716 on return. Retail ApplyGraphicsOptions (0x0084ab80) moves the window before ResetDevice (0x0084a240). Repeat the existing MoveWindowToClientRect (0x00849710) on return to windowed mode after ResetDevice restores the desktop. Resume tracking only when the saved client size fits. No DPI constants or frame delays.
+
+## 2026-12-14 - T278 - Exclusive startup and UI creation
+
+Found in BlurX / belongs to Blur1PC. Reproduced on the base launcher with retail PC data, saved fullscreen at 2560x1440, multisample index 3. D3DERR_INVALIDCALL (0x8876086c) creating the UI colour texture led to a recursive assert in the font renderer. Under _work/t278/startup, before crashed and trace showed the asynchronous layer entering CreateVolatile with lost=1 and valid=0 while the first render reset was in progress.
+
+Pristine ApplicationPC::IdleLoop updates before drawing. Pristine UiLayer::Create builds bloom and both buffers after UiManager releases device ownership. The same file takes ownership for all three calls when returning to the front end. Follow that pattern at startup too. Use the existing retail CanRender / ResetDevice path (0x0084a400 / 0x0084a240 in app_pc.c) before the first exclusive update can start async loading. This ordering extends retail to handle our display-change check before the first draw. It adds no simulation delay or steady-state device query. Guard trace restored at 47667468, then allocated the UI target at 47667921 with lost=0 and valid=1.

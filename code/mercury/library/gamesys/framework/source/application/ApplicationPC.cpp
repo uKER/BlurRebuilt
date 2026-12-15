@@ -416,6 +416,9 @@ HRESULT C_Application::Run()
 	if(Blur2PCAutomation::IsActive())
 		ShowWindow(m_Window.m_hWnd, SW_SHOWMINNOACTIVE);
 
+	// [Blur2PC] T278: entering exclusive mode can invalidate the device
+	// before the first update starts the asynchronous UI load.
+	bool startupDisplayReady = m_Windowed;
 	MSG  msg;
 	msg.message = WM_NULL;
 	PeekMessage(&msg, NULL, 0U, 0U, PM_NOREMOVE);
@@ -431,6 +434,20 @@ HRESULT C_Application::Run()
 		}
 		else
 		{
+			if(!startupDisplayReady)
+			{
+				Display::Device()->AcquireThreadOwnership();
+				startupDisplayReady = CanRender() && !s_DisplayChangePending;
+				Display::Device()->ReleaseThreadOwnership();
+				if(!startupDisplayReady)
+				{
+					// [Blur2PC] Keep pumping messages while the display recovers.
+					// A normal minimized window needs a restore message first.
+					if(IsIconic(m_Window.m_hWnd) && !Blur2PCAutomation::IsActive())
+						WaitMessage();
+					continue;
+				}
+			}
 			IdleLoop();
 		}
 	}

@@ -866,3 +866,7 @@ Found in BlurX / belongs to Blur1PC. Traced both directions, corroborated with r
 ## 2026-12-12 - T278 - Restore saved client area on the restored desktop
 
 Found in BlurX / belongs to Blur1PC. Propagated 5d502225 through 203b2ddb, 1fd8d00f and acb392df. All four releases had zero errors and matched the installed pairs. BlurX racepost recovered the deferred device and a later loss without a red Present error. Reapply the saved client size after reset to address a measured 30-pixel height loss. Base Release errsum 0. Next verify the installed window bounds in both launchers.
+
+## 2026-12-14 - T278 - Synchronize UI creation with the initial display reset
+
+Found in BlurX / belongs to Blur1PC. Base fullscreen launch failed in UI colour allocation on retail data. Verified the reset order with a private trace. Clean Release errsum 0 and start screen at 2.37 s, exit 0. The existing missing Movie renderer warnings remain. Next verify inherited builds and installed startup.
