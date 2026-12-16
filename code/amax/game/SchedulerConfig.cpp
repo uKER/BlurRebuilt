@@ -83,48 +83,38 @@ S32 C_SchedulerConfig::Initialise()
 	m_LightingPolicy = Scheduler::CreatePolicy(piLighting);
 	m_PakPolicy = Scheduler::CreatePolicy( piPak );
 #else
-	Scheduler::Policy piMed[] = { 7, 7 };
-	static Scheduler::PolicyHandle _hPolicy = Scheduler::CreatePolicy(piMed);
-	m_hPolicy = _hPolicy;
+	// [Blur2PC] Retail PC 0x01f02a10. The scheduler reads eight priorities
+	// per policy, including slots beyond the currently enabled workers.
+	static const Scheduler::Policy piMed[] = { 7, 7, 7, 7, 7, 7, 7, 7 };
+	static const Scheduler::Policy piHigh[] = { 10, 10, 10, 10, 10, 10, 10, 10 };
+	static const Scheduler::Policy piStreamer[] = { 1, 5, 5, 5, 5, 5, 5, 5 };
+	static const Scheduler::Policy piDeferredRaytrace[] = { 1, 5, 5, 5, 5, 5, 5, 5 };
+	static const Scheduler::Policy piAudio[] = { 10, 10, 10, 10, 10, 10, 10, 10 };
+	static const Scheduler::Policy piCarDynamic[] = { 7, 7, 7, 7, 7, 7, 7, 7 };
+	static const Scheduler::Policy piCarUpdateLight[] = { 7, 7, 7, 7, 7, 7, 7, 7 };
+	// Retail's four PAK entries are followed by the first four raytrace priorities.
+	static const Scheduler::Policy piPak[] = { 7, 7, 7, 7, 1, 5, 5, 5 };
+	static const Scheduler::Policy piLighting[] = { 5, 10, 10, 10, 10, 10, 10, 10 };
 
-	Scheduler::Policy piHigh[] = {10, 10};
-	static Scheduler::PolicyHandle _highPolicy = Scheduler::CreatePolicy(piHigh);
-	m_CollisionPolicy = _highPolicy;
-
-	m_SceneGraphPolicy = _hPolicy;
-	m_AIPolicy = _hPolicy;
-	m_AnimationPolicy = _hPolicy;
-
-	Scheduler::Policy piStreamer[] = {5, 5};
+	m_hPolicy = Scheduler::CreatePolicy(piMed);
+	m_CollisionPolicy = Scheduler::CreatePolicy(piHigh);
+	m_SceneGraphPolicy = m_hPolicy;
+	m_AIPolicy = m_hPolicy;
+	m_AnimationPolicy = m_hPolicy;
 	m_StreamerPolicy = Scheduler::CreatePolicy(piStreamer);
-	m_DeferredRaytracePolicy = m_StreamerPolicy;
-
-
-	Scheduler::Policy piAudio[] = {1, 1};
-
+	m_DeferredRaytracePolicy = Scheduler::CreatePolicy(piDeferredRaytrace);
 	m_AudioPolicy = Scheduler::CreatePolicy(piAudio);
-
-	//Create car dynamic effects policy
-
-	Scheduler::Policy piCarDynamic[] = {7, 7 };
-	Scheduler::Policy piCarUpdateLight[] = {7, 7 };
-	
 	m_CarDynamicEffectsPolicy = Scheduler::CreatePolicy(piCarDynamic);
 	m_CarUpdateLightCubeMapPolicy = Scheduler::CreatePolicy(piCarUpdateLight);
-
-	Scheduler::Policy piLighting[] = {10, 10 };
+	m_PakPolicy = Scheduler::CreatePolicy(piPak);
 	m_LightingPolicy = Scheduler::CreatePolicy(piLighting);
-
-
-	Scheduler::Policy piPak[] = { 7, 7, 7, 7 };
-	m_PakPolicy = Scheduler::CreatePolicy( piPak );
 #endif
 
 #ifdef PLATFORM_XENON
 	Scheduler::jqEnableWorkers(2|4|8|16|32);
 #endif
 #ifdef PLATFORM_PC
-	Scheduler::jqEnableWorkers(1|2);
+	Scheduler::jqEnableWorkers(0x7e); // [Blur2PC] Retail PC 0x01f02cf2, workers 1 through 6.
 #endif
 
 	Scheduler::Init();
