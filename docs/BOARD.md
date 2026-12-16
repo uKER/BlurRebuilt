@@ -78,3 +78,5 @@ Claim a task before working on it. One task per agent. Keep rows short; details 
 | T276 | PC | PC first save, photo count bound and safe settings writes; SaveSystem_pc.cpp, ApplicationPC.cpp | Codex PR9 | done | Found in PR 9 / Belongs to Blur1PC; phase docs | none |
 
 | T278 | M1 | Alt+Enter mode selection and device loss during restoration. Found in BlurX / belongs to Blur1PC. | Codex | review | ApplicationPC.cpp, ApplicationBase.cpp, PCD3D9Device.cpp, docs/{BOARD,analysis,LEDGER}.md | Check device state after a display change before drawing. Verify propagated builds. |
+
+| T292 | M1 | Retail PC job priorities. Found in Marina / Belongs to Blur1PC. | Codex scheduler | done | code/amax/game/SchedulerConfig.cpp, docs/{BOARD,analysis,LEDGER}.md, _work/t292 | Two PC races passed, nine stable masks. |

@@ -870,3 +870,7 @@ Found in BlurX / belongs to Blur1PC. Propagated 5d502225 through 203b2ddb, 1fd8d
 ## 2026-12-14 - T278 - Synchronize UI creation with the initial display reset
 
 Found in BlurX / belongs to Blur1PC. Base fullscreen launch failed in UI colour allocation on retail data. Verified the reset order with a private trace. Clean Release errsum 0 and start screen at 2.37 s, exit 0. The existing missing Movie renderer warnings remain. Next verify inherited builds and installed startup.
+
+## 2026-12-16 - T292 - Restore PC scheduler priorities and worker mask
+
+Found in Marina / Belongs to Blur1PC. Restored retail PC scheduler setup in SchedulerConfig.cpp. Release zero errors, delivered EXE 8F3A6615F8C0 and PDB FD950F766895. Both queued retail-data DebugRb races reached Racing and exited 0 with nine FF masks (_work/t292/run1 and run2). No base blocker. Next verify the inherited builds on the reporting route.
