@@ -1180,4 +1180,4 @@ Verified 2026-12-18 on the user's live run (delivered EXE f1c08da74b95): the dow
 
 The user joined a race against retail players on 2026-12-18; the other cars stayed clumped at the start and did not move. Retail has an extra message at type 23, so this source's vehicle update (23) and retail's (24) never matched. Mechanism and retail addresses are in Blur1PC `docs/analysis.md`, T313; the same edit is applied here. The log now reports "First remote vehicle update received" once per race.
 
-Separate fault, open: quitting mid-race crashed at 10:40:32 in `C_LevelStateMultiplayerVehicleAbilities::SetAbilityFiring` (LevelStateMultiplayerAbilities.cpp:108), a null race book layer during `C_GameApp::OnShutdown`.
+Quitting mid-race crashed at 10:40:32 and 10:57; see T314 in Blur1PC `docs/analysis.md`. The same edit is applied here.
