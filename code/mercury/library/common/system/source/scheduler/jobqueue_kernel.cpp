@@ -363,6 +363,11 @@ void jqWorkerLoop(jqWorker* Worker, int GroupID, int iWorkerID)
 			else
 				v = x;
 			
+#elif PLATFORM_PC
+			// [Blur2PC] AlertBits packs the lanes for a big-endian U64 and the PC path
+			// adds them as U32 halves, so on little-endian CPU k's lane is U16 index k^3.
+			// Retail reads pAlert[iWorkerID]; identical while every policy mask is 0xff.
+			v = Worker->pAlert[iWorkerID ^ 3];
 #else
 			v = Worker->pAlert[iWorkerID];
 #endif

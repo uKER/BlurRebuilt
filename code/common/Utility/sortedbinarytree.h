@@ -100,8 +100,8 @@ protected:
 		int level;
 	};
 
-	Node*& GetNode(Iterator i) {return i.m_pNode;}
-	const Node*& GetNode(ConstIterator i) const {return i.m_pNode;}
+	Node* GetNode(Iterator i) {return i.m_pNode;}	// [Blur2PC] by value: the reference bound to the by-value parameter dangled
+	const Node* GetNode(ConstIterator i) const {return i.m_pNode;}	// [Blur2PC] by value, as above
 
 public:
 
