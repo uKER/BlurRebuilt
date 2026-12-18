@@ -30,11 +30,6 @@ The original game was designed around 60 fps, and some things (cars, cameras, au
 misbehaved the farther you went above that.
 This version runs with unlocked frame rate and everything behaves as expected.
 
-### Decreased audio latency
-
-The retail game had pretty noticeable audio latency, especially when audio quality was set to high.
-This should now be fixed as well.
-
 ### Dynamic switching of input glyphs
 
 Retail Blur doesn't show Xbox input hints when navigating the menus, even when the glyphs were there (they
@@ -50,6 +45,11 @@ The menus and race intro/outro have been fixed for ultra widescreen displays (te
 Online multiplayer is supported via Amax Emu.
 To set it up, unpack the Amax Emu client zip file into a folder called `amax_client_files`.
 The rest of the setup is the same as described on [Amax Emu's instruction page](https://amax-emu.com/how_to_play).
+
+### Decreased audio latency
+
+The retail game had pretty noticeable audio latency, especially when audio quality was set to high.
+This should now be fixed as well.
 
 ## Requirements
 
