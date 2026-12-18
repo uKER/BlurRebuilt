@@ -72,13 +72,11 @@ jobs:
             $actual = (Get-FileHash "$dl/$file" -Algorithm SHA1).Hash
             if ($actual -ne $sha1) { throw "$file SHA1 $actual, expected $sha1" }
           }
-          Get-Checked @('https://www.nuget.org/api/v2/package/Microsoft.DXSDK.D3DX/9.29.952.8') d3dx.zip B4A86540D0E52C014BCD41A7499C31BA6252D2F7
-          Expand-Archive "$dl/d3dx.zip" "$vendor/d3dx"
           Get-Checked @('https://github.com/kcat/openal-soft/releases/download/1.24.3/openal-soft-1.24.3-bin.zip') openal.zip BB1245E3E0809370EADF7121A8B626F7132AA358
           Expand-Archive "$dl/openal.zip" $vendor
           Get-Checked @('https://downloads.sourceforge.net/project/libjpeg/libjpeg/6b/jpegsrc.v6b.tar.gz', 'https://www.ijg.org/files/jpegsrc.v6b.tar.gz') jpeg.tar.gz 7079F0D6C42FAD0CFBA382CF6AD322ADD1ACE8F9
           tar -xzf "$dl/jpeg.tar.gz" -C $vendor
-          if (-not (Test-Path "$vendor/jpeg-6b/jpeglib.h") -or -not (Test-Path "$vendor/openal-soft-1.24.3-bin/include/AL/al.h") -or -not (Test-Path "$vendor/d3dx/build/native/include")) { throw 'Vendor layout differs from blur_common.cmake' }
+          if (-not (Test-Path "$vendor/jpeg-6b/jpeglib.h") -or -not (Test-Path "$vendor/openal-soft-1.24.3-bin/include/AL/al.h")) { throw 'Vendor layout differs from blur_common.cmake' }
 
       - name: Restore x64 OpenSSL
         id: openssl
