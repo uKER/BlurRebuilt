@@ -2208,7 +2208,8 @@ namespace RacerNet
 			RemoveMatchingPlayer(p->m_User);
 
 		// only give a player notification if we have called EnterLobby()
-		if (!p->LocalPlayer() && m_VoiceEnabled)
+		// [Blur2PC] T314: the race layer is already gone when the game is closed while in a party.
+		if (!p->LocalPlayer() && m_VoiceEnabled && NULL != C_GameApp::GetInstance()->GetRaceBookLayer())
 			C_GameApp::GetInstance()->GetRaceBookLayer()->GetGameModePtr()->PlayerNotification(p->m_User.Name(), false, true);
 
 		// disconenct from party session.

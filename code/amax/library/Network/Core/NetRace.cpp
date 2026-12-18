@@ -2374,8 +2374,12 @@ namespace RacerNet
 		m_ForceMatchingServerModify = m_OnlineMode ? true : false;
 		m_BalanceTeams = true;
 
+		// [Blur2PC] T314: closing the game mid-race reaches here from C_GameApp::OnShutdown after the race layer is gone.
+		// Both notifications below use that layer; retail Blur.exe 1.2 has the same order and no check (0x00bafa9c, 0x00b324cb).
+		const bool raceLayerExists = NULL != C_GameApp::GetInstance()->GetRaceBookLayer();
+
 		// do we need to inform race logic that player has left ?
-		if (NULL != m_pRaceModeListener && !p->LocalPlayer() && p->m_RaceData.m_InRaceVehicleIndex != -1)
+		if (raceLayerExists && NULL != m_pRaceModeListener && !p->LocalPlayer() && p->m_RaceData.m_InRaceVehicleIndex != -1)
 			m_pRaceModeListener->VehicleLeftRace((U8)p->m_RaceData.m_InRaceVehicleIndex);
 
 		// if applicable remove player from the matching session.
@@ -2383,7 +2387,7 @@ namespace RacerNet
 			RemoveMatchingPlayer(p->m_User);
 
 		// only give a notification if remote player and we have called EnterLobby()
-		if (!p->LocalPlayer() && m_VoiceEnabled)
+		if (raceLayerExists && !p->LocalPlayer() && m_VoiceEnabled)
 			C_GameApp::GetInstance()->GetRaceBookLayer()->GetGameModePtr()->PlayerNotification(p->m_User.Name(), false, false);
 
 		// disconenct from race session.

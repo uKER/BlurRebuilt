@@ -27,12 +27,13 @@ namespace
 		FILE* f = fopen(path, "w");
 		if (!f)
 			return EXCEPTION_CONTINUE_SEARCH;
+		setvbuf(f, NULL, _IONBF, 0); // another thread can end the process while this one is still reporting
 
 		const EXCEPTION_RECORD* er = ep->ExceptionRecord;
 		fprintf(f, "exception 0x%08lX at 0x%p", er->ExceptionCode, er->ExceptionAddress);
 		if (er->ExceptionCode == EXCEPTION_ACCESS_VIOLATION && er->NumberParameters >= 2)
 			fprintf(f, " (%s address 0x%p)", er->ExceptionInformation[0] ? "writing" : "reading", (void*)er->ExceptionInformation[1]);
-		fprintf(f, "\n");
+		fprintf(f, "\nthread %lu\n", GetCurrentThreadId());
 
 		HMODULE mod = NULL;
 		if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)er->ExceptionAddress, &mod))
