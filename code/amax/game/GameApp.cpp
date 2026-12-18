@@ -683,6 +683,11 @@ void C_GameApp::OnShutdown()
 	#endif
 	}
 
+	// [Blur2PC] T314: loading screens run a thread that polls C_NetServices until their Lua stops it. Closing the game
+	// during a load left it polling while C_NetServices::Shutdown below deletes what it uses (retail has no guard either).
+	if(m_pRaceBookLayer)
+		m_pRaceBookLayer->ExitNetworkLoad();
+
 	PhotoMode::AppPhotoCapture().Exit();
 	SAFE_DELETE_PTR(m_pParticleTextures)
 
