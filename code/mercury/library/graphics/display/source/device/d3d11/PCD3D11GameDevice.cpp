@@ -144,16 +144,26 @@ void ApplyFullscreenMode()
     const LONG result = ChangeDisplaySettingsExA(g_FullscreenMode.m_Device, &g_FullscreenMode.m_Mode, nullptr,
         CDS_FULLSCREEN, nullptr);
     g_FullscreenMode.m_Applied = result == DISP_CHANGE_SUCCESSFUL;
-    // [Blur2PC] Preserve the current physical window when Windows rejects the requested mode.
     if (!g_FullscreenMode.m_Applied)
-    {
         Blur2PCAutomation::LogF("DX11 rejected fullscreen mode result %d", (int)result);
-        return;
-    }
+
+    // [Blur2PC] T278: the swap chain keeps the requested render resolution. The
+    // covering popup uses the actual monitor rectangle, even if the driver
+    // leaves the desktop at a higher resolution. Never stretch a different
+    // aspect ratio over the desktop when a mode switch fails (T255).
     MONITORINFO info = {sizeof(info)};
-    GetMonitorInfoA(MonitorFromWindow(g_FullscreenMode.m_Window, MONITOR_DEFAULTTONEAREST), &info);
-    SetWindowPos(g_FullscreenMode.m_Window, HWND_TOP, info.rcMonitor.left, info.rcMonitor.top,
-        g_FullscreenMode.m_Mode.dmPelsWidth, g_FullscreenMode.m_Mode.dmPelsHeight, SWP_NOACTIVATE | SWP_NOCOPYBITS);
+    if (!GetMonitorInfoA(MonitorFromWindow(g_FullscreenMode.m_Window, MONITOR_DEFAULTTONEAREST), &info))
+        return;
+    const RECT& bounds = info.rcMonitor;
+    const LONG width = bounds.right - bounds.left;
+    const LONG height = bounds.bottom - bounds.top;
+    const DEVMODEA& mode = g_FullscreenMode.m_Mode;
+    const bool sameAspect = width * mode.dmPelsHeight == height * mode.dmPelsWidth;
+    if (!sameAspect && !g_FullscreenMode.m_Applied)
+        return;
+    SetWindowPos(g_FullscreenMode.m_Window, HWND_TOP, bounds.left, bounds.top,
+        sameAspect ? width : (LONG)mode.dmPelsWidth, sameAspect ? height : (LONG)mode.dmPelsHeight,
+        SWP_NOACTIVATE | SWP_NOCOPYBITS);
     Blur2PCAutomation::LogF("DX11 full screen mode %s %ux%u@%u result %d", g_FullscreenMode.m_Device,
         (unsigned)g_FullscreenMode.m_Mode.dmPelsWidth, (unsigned)g_FullscreenMode.m_Mode.dmPelsHeight,
         (unsigned)g_FullscreenMode.m_Mode.dmDisplayFrequency, (int)result);
@@ -295,6 +305,18 @@ bool C_PCD3D11GameDevice::CreateD3D11()
     }
     if(context)context->Release();
     if(FAILED(hr)) {LOGERROR(g_Log,"D3D11CreateDeviceAndSwapChain failed 0x%08x\n",hr);return false;}
+    // [Blur2PC] T278: ApplicationPC handles Alt+Enter on WM_SYSKEYUP. Keep
+    // DXGI from independently toggling this windowed chain on the same key.
+    // D3D11CreateDeviceAndSwapChain can use a different factory from the manager.
+    IDXGIFactory* factory = nullptr;
+    HRESULT association = m_pSwapChain->GetParent(IID_PPV_ARGS(&factory));
+    if (SUCCEEDED(association))
+    {
+        association = factory->MakeWindowAssociation(m_DeviceParams.m_hWnd, DXGI_MWA_NO_ALT_ENTER);
+        factory->Release();
+    }
+    if (FAILED(association))
+        LOGERROR(g_Log, "Failed to disable DXGI Alt+Enter: 0x%08x\n", (unsigned)association);
     Blur2PCAutomation::LogF("DX11 device created debug=%u warp=%u feature=%x", (flags & D3D11_CREATE_DEVICE_DEBUG) != 0,
         driver == D3D_DRIVER_TYPE_WARP, static_cast<unsigned>(selected));
     g_ExceptionDevice = m_pd3dDevice;

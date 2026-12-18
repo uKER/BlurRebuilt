@@ -793,6 +793,16 @@ LRESULT C_Application::MyWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM 
 		{
 			case WM_DISPLAYCHANGE:
 				s_DisplayChangePending = true; // [Blur2PC] T278: no device calls during Reset
+				// [Blur2PC] T278: Windows moves the window again after WM_DPICHANGED
+				// when restoring desktop scaling. Reapply the saved physical client
+				// position after that move, before tracking user moves again.
+				if(m_Windowed && !m_TrackWindowSize && !IsIconic(hWnd))
+				{
+					MoveWindowToClientRect();
+					RECT client;
+					if(GetClientRect(hWnd, &client) && client.right == (LONG)m_Window.m_W && client.bottom == (LONG)m_Window.m_H)
+						m_TrackWindowSize = true;
+				}
 				break;
 
 			case WM_PAINT:
@@ -1688,9 +1698,8 @@ void C_Application::ApplyGraphicsOptions(const S32 resolutionIndex, const S32 mu
 	if(returningToWindow)
 	{
 		MoveWindowToClientRect();
-		RECT client;
-		if(GetClientRect(m_Window.m_hWnd, &client) && client.right == (LONG)m_Window.m_W && client.bottom == (LONG)m_Window.m_H)
-			m_TrackWindowSize = true;
+		// [Blur2PC] DX11 restores DPI asynchronously. Leave tracking disabled
+		// for a clipped window until WM_DISPLAYCHANGE confirms the final size.
 	}
 
 	ShowCursorForWindowMode();

@@ -132,7 +132,19 @@ public:
             sprintf_s(status, "HDR output active=%u displayHDR=%u test=%u float=%u peak=%.2f paperWhite=%.2f fullFrame=%.2f min=%.4f colourSpace=%u monitor=%p",
                 active, displayHDR, m_Test, m_Float, peak, paper, desc.MaxFullFrameLuminance, desc.MinLuminance, desc.ColorSpace, monitor);
             Blur2PCAutomation::LogF("%s", status);
-            if (m_Log) { fprintf(m_Log, "%s\n", status); fflush(m_Log); }
+            // [Blur2PC] T278: record the actual coverage on a normal launcher reset.
+            if (m_Log)
+            {
+                RECT window = {};
+                MONITORINFO info = {sizeof(info)};
+                GetWindowRect(m_Window, &window);
+                GetMonitorInfoA(MonitorFromWindow(m_Window, MONITOR_DEFAULTTONEAREST), &info);
+                fprintf(m_Log, "%s popup=%d window=(%ld,%ld,%ld,%ld) display=(%ld,%ld,%ld,%ld)\n", status,
+                    (GetWindowLongA(m_Window, GWL_STYLE) & WS_POPUP) != 0,
+                    window.left, window.top, window.right, window.bottom,
+                    info.rcMonitor.left, info.rcMonitor.top, info.rcMonitor.right, info.rcMonitor.bottom);
+                fflush(m_Log);
+            }
         }
         m_Active = active; memcpy(m_Values, values, sizeof(values));
         if (m_Constants)
