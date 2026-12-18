@@ -54,6 +54,11 @@ namespace RacerNet
 		eNetMessage_BasicVoice,							/**< Basic unreliable packet that contsins nothing but voice data. */	
 		eNetMessage_MuteChange,							/**< Latest voice mute data from a remote peer. */	
 
+		// [Blur2PC] T313: retail Blur.exe 1.2 has one more reliable message here (handler 0x00bf66a0, 0x102 byte payload,
+		// purpose not recovered). Without it every later type is one lower than retail's, so retail peers ignore our
+		// vehicle updates and theirs (24, sent at 0x00bb1fe5, received at 0x00bada00) read as eNetMessage_VehicleFinished.
+		eNetMessage_RetailUnknown23,					/**< retail message that this source predates, ignored on receipt */
+
 		eNetMessage_BasicVehicleData,					/**< Vehicle control data */
 		eNetMessage_VehicleFinished,					/**< Vehicle has finished the race */
 
@@ -73,6 +78,11 @@ namespace RacerNet
 
 		eNetMessage_Max,								
 	};
+
+	// [Blur2PC] T313: values retail Blur.exe 1.2 puts on the wire.
+	static_assert(eNetMessage_BasicVoice == 21 && eNetMessage_MuteChange == 22, "message types differ from retail");
+	static_assert(eNetMessage_BasicVehicleData == 24 && eNetMessage_VehicleFinished == 25, "message types differ from retail");
+	static_assert(eNetMessage_PostRace == 29 && eNetMessage_ForceRaceTimeout == 33, "message types differ from retail");
 
 } // end namespace RacerNet
 

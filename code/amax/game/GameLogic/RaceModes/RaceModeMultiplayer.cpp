@@ -1013,6 +1013,9 @@ bool C_RaceModeMultiplayer::AddModeSpecificNetMessageBasicVehicleData( RacerNet:
 bool C_RaceModeMultiplayer::HandleNetMessageBasicVehicleData(RacerNet::C_NetMessage& msg, const U8 senderId)
 {
 	Game::C_NetGameVars& netGameVars = C_GameApp::GetInstance()->GetGame()->GetNetGameVars();
+	// [Blur2PC] T313: one line per race, so a log shows whether remote vehicle updates arrive.
+	if (!netGameVars.m_ReceivedRemoteRacePackets)
+		LOGINFO(RacerNet::g_Log, "First remote vehicle update received, from join id %d", (int) senderId);
 	netGameVars.m_ReceivedRemoteRacePackets = true;
 
 	if (!netGameVars.m_PacketTransferEnabled)

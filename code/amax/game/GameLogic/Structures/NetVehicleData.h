@@ -65,6 +65,9 @@ struct NetVehicleData
 	Btl::Vector<F32, Btl::VectorParameters_Array<UI::E_MultiplayerStat_Count> > m_Statistics;
 };
 
+// [Blur2PC] T313: sent as raw bytes in eNetMessage_VehicleFinished; retail reads 0xd4 bytes (0x00bb2a69).
+static_assert(sizeof(NetVehicleData) == 0xd4, "NetVehicleData differs from retail's network record");
+
 typedef Btl::Vector< NetVehicleData, Btl::VectorParameters_Array< RacerNet::NET_MAX_VEHICLES> > MpVehiclesData;
 
 }	//	namespace Game
