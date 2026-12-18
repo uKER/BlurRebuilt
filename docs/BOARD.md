@@ -69,6 +69,8 @@ Claim a task before working on it. One task per agent. Keep rows short; details 
 
 | T266 | M1 | Size the in-race Esc pause-menu dimming overlay to the viewport, as requested after T265. Found in user report / Belongs to Blur1PC shared UI. | session Codex pause-coverage | done (user approved; committed and merged; PC/Multi delivered; BlurX delivery blocked) | screens/Ingame/Paused.lua; docs/{BOARD,analysis,decisions,LEDGER}.md; _work/t266 | BlurX canonical delivery pending its existing syntax correction; owning-phase T266 record |
 
+| T267 | M1 | Diagnose allocator statistics / file-profiler lock inversion during startup. Found in BlurX child; Belongs to Blur1PC (controlled retail-PC startup reproduction). | session Codex startup-freeze | done (committed and propagated 2026-12-18 by session Claude AltEnter on user instruction) | common/system/source/memory/BlockAllocator.cpp; docs/{BOARD,analysis,LEDGER}.md; _work/t267 | Base correction built/delivered and same interleaving passes. Commit only T267, merge upward, then build/deliver affected phases. |
+
 | T268 | UI | Full-width exit fades and race-finish covers | session Codex race-intro coverage | verified; propagating approved fix | Found in BlurRebuilt / Belongs to Blur1PC; five Lua files; exit32, finish32 and failed16 verified; user authorized commit/propagation | none |
 
 | T270 | M1 | Correct the small-ring writer wait while preserving D32 latency | session Codex audio-writer | done (user approved; 02eb10f7 committed, merged and delivered through all phases) | Found in external v1.5 report / Belongs to Blur1PC; engine_pc.{cpp,h}; docs and _work/t270 | Reporter retest remains; no implementation or propagation blocker |
