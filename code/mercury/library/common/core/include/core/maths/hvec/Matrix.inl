@@ -4227,24 +4227,6 @@ NOALIAS __forceinline const HMat44 operator * ( const HMat44& a, const HMat43& b
 
 
 
-#if ( DIRECT3D_VERSION >= 0x0900 )
-
-/// Cast to D3DMATRIX
-/*FORCE_INLINE
-operator const D3DMATRIX (const HMat33 self) const
-{
-    return (D3DMATRIX)HMat44( self );
-}
-
-/// Cast to D3DXMATRIX
-FORCE_INLINE
-operator const D3DXMATRIX (const HMat33 self) const
-{
-    return (D3DXMATRIX)HMat44( self );
-}*/
-
-#endif
-
 }; // namespace Maths
 
 

@@ -8,7 +8,6 @@
 
 #include <Btl/Containers/Vector.h>
 #include "Display2/Display2Defines.h"
-#include "Display2/Context/D3D9Formats.h"
 // [Blur1PCDX11] Existing asset and engine enums use D3D9 numeric values.
 // This header supplies those constants; rendering uses ID3D11Device only.
 #include <d3d9.h>
@@ -1659,7 +1658,7 @@ struct C_Context : public C_ContextBase
 	const C_ContextState* GetState() const;
 	void SetState(C_ContextState* pd3dDevice);
 
-	#include "Display2/Context/D3D9Functions.h"
+	#include "Display2/Context/ContextFunctions.h"
 
 	C_ContextState*						m_pState;
 };
@@ -1686,7 +1685,7 @@ struct C_ContextNoCheck : public C_ContextBase
 	const C_ContextState* GetState() const;
 	void SetState(C_ContextState* pd3dDevice);
 
-	#include "Display2/Context/D3D9Functions.h"
+	#include "Display2/Context/ContextFunctions.h"
 
 	C_ContextState*						m_pState;
 };
@@ -1707,7 +1706,7 @@ struct C_ContextNoCheckNoTrack : public C_ContextBase
 	C_ContextNoCheckNoTrack();
 	C_ContextNoCheckNoTrack(GPUDevice* pd3dDevice);
 
-	#include "Display2/Context/D3D9Functions.h"
+	#include "Display2/Context/ContextFunctions.h"
 };
 
 #if !DONT_INLINE_DISPLAY2

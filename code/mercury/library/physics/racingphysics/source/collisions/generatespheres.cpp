@@ -411,35 +411,6 @@ void GenerateSpheres::DisplayDebug() const
 
 void GenerateSpheres::DisplaySpheres(const GenerateSpheres::Node& node, int level) const
 {
-	/*if (level == g_showSpheres)
-	{
-		D3DXMATRIXA16 m;
-		D3DXMatrixTranslation(&m, node.sphere.position.X(),  node.sphere.position.Y(),  node.sphere.position.Z());
-		Viewport3D::SetWorldTransformation_Full(m);
-
-		DynamicVB::Begin(D3DPT_LINESTRIP);
-
-		DynamicVB::SetVertexDataColor(D3DVSDE_DIFFUSE, (ColourARGB) Noisei((int) & node.sphere));
-
-		float rs =  node.sphere.radius;
-
-		for (int i = -3; i <= 3; i++)
-		{
-			float y = i * rs / 3;
-			float rc = sqrt(rs * rs - y * y);
-
-			for (int j = 0; j <= 10; j++)
-			{
-				float b = j * 2 * Pi / 10;
-				DynamicVB::SetVertexData4f(D3DVSDE_VERTEX, rc * sin(b), y, rc * cos(b), 1);
-			}
-		}
-
-		DynamicVB::End();
-	}
-
-	for (int i = 0; i < node.subNodes.Size(); i++)
-		DisplaySpheres(node.subNodes[i], level + 1);*/
 }
 
 }

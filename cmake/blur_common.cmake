@@ -10,17 +10,15 @@
 # Everything below is the build as it was in Blur1PC/CMakeLists.txt.
 
 if(NOT MSVC)
-    message(FATAL_ERROR "MSVC only (the source is Win32/D3D9 MSVC code)")
+    message(FATAL_ERROR "MSVC only (the source is Win32 MSVC code)")
 endif()
 # [Blur2PC][x64] The x64 child branch configures with -A x64; -A Win32 still
 # builds the original x86 game. BLUR_X64 selects the matching vendor libraries.
 if(CMAKE_SIZEOF_VOID_P EQUAL 8)
     set(BLUR_X64 ON)
-    set(_blur_arch_x86_x64 x64)
     set(_blur_arch_openal Win64)
 elseif(CMAKE_SIZEOF_VOID_P EQUAL 4)
     set(BLUR_X64 OFF)
-    set(_blur_arch_x86_x64 x86)
     set(_blur_arch_openal Win32)
 else()
     message(FATAL_ERROR "Configure with -A x64 or -A Win32")
@@ -35,8 +33,9 @@ else()
 endif()
 set(BLUR_VENDOR ${_blur_vendor_default} CACHE PATH "Downloaded third-party SDKs (shared by every phase)")
 
-set(BLUR_DXSDK_INCLUDE ${BLUR_VENDOR}/d3dx/build/native/include CACHE PATH "d3dx9.h location")
-set(BLUR_D3DX9_LIB ${BLUR_VENDOR}/d3dx/build/native/release/lib/${_blur_arch_x86_x64}/d3dx9.lib CACHE FILEPATH "d3dx9.lib")
+# [Blur2PC] T312: no DirectX SDK / D3DX9 here. The shared generator still names this jamfile include path.
+unset(BLUR_DXSDK_INCLUDE CACHE)
+set(BLUR_DXSDK_INCLUDE "")
 set(BLUR_OPENAL_ROOT ${BLUR_VENDOR}/openal-soft-1.24.3-bin CACHE PATH "OpenAL Soft binary distribution")
 set(BLUR_OPENAL_INCLUDE ${BLUR_OPENAL_ROOT}/include ${BLUR_OPENAL_ROOT}/include/AL ${BLUR_TOP}/code/vendor/efx-util)
 set(BLUR_OPENAL_LIB ${BLUR_OPENAL_ROOT}/libs/${_blur_arch_openal}/OpenAL32.lib CACHE FILEPATH "OpenAL32.lib")

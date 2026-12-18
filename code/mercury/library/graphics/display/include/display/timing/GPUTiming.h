@@ -12,7 +12,6 @@
 
 
 #ifdef PLATFORM_PC
-struct IDirect3DQuery9;	// [Blur2PC] PC GPU timing queries
 #endif
 
 namespace Display

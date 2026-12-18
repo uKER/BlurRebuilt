@@ -88,10 +88,6 @@ bool CreateTextureCubeFromFile(Util::C_String fileName, C_TextureCube* pTexture)
 
 	fileName.ConvertToLower();
 
-#if 0
-	return D3DXCreateTextureCubeFromFile(fileName, pTexture);
-#endif
-
 	C_TextureParams params;
 	
 	if(fileName.Search(".dds") != -1)

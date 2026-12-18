@@ -92,10 +92,6 @@ bool CreateTexture3DFromFile( Util::C_String fileName, C_Texture3D* pTexture, co
 
 	fileName.ConvertToLower();
 
-#if 0
-	return D3DXCreateTexture3DFromFile(fileName, pTexture);
-#endif
-
 	C_TextureParams params;
 	
 	if(fileName.Search(".dds") != -1)

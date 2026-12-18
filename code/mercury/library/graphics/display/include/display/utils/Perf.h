@@ -36,15 +36,6 @@ public:
 	{
 		Perf::BeginNamedEvent(pName);
 
-		#ifdef USE_D3D_PIX
-		#if defined (PLATFORM_PC)
-			WCHAR wName[256];
-			memset(wName, 0, sizeof(wName));
-			mbstowcs(wName, pName, Maths::Min(strlen(pName), sizeof(wName)/sizeof(wName[0])));
-			D3DPERF_BeginEvent(0, wName);
-		#endif
-		#endif
-
 		#ifdef USE_GCM_HUD_MARKERS
 		if (g_iOwnerThreadRefCount)
 		{
@@ -66,12 +57,6 @@ public:
 	~C_GPUEvent()
 	{
 		Perf::EndNamedEvent();
-
-		#ifdef USE_D3D_PIX
-		#if defined (PLATFORM_PC)
-			D3DPERF_EndEvent();
-		#endif
-		#endif
 
 		#ifdef USE_GCM_HUD_MARKERS
 		if (g_iOwnerThreadRefCount)
@@ -96,7 +81,7 @@ public:
 }; // namespace Display
 
 #ifndef PLATFORM_SPU
-	#if defined(USE_D3D_PIX) || defined(USE_GCM_HUD) || defined(USE_GCM_P3X)
+	#if defined(USE_GCM_HUD) || defined(USE_GCM_P3X)
 		#undef PERF_EVENT
 		#define PERF_EVENT(_name) Display::C_GPUEvent gpuEvent(_name)
 	#else

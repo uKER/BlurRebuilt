@@ -216,8 +216,7 @@ void C_Perlin::FillTexture3D(const Display::C_Texture3D &texture3d)
 #ifdef PLATFORM_PC
 #ifndef GRAPHICS_GL
 
-	IDirect3DVolumeTexture9 *pVolTex	=	reinterpret_cast<IDirect3DVolumeTexture9 *>(texture3d.m_pd3dTexture);
-	D3DLOCKED_BOX	box;
+	Display::C_Texture3D&	volume	=	const_cast<Display::C_Texture3D&>(texture3d);
 
 	U32		level	=	0;
 	U32		size	=	kVolumeTextureSize;
@@ -225,19 +224,19 @@ void C_Perlin::FillTexture3D(const Display::C_Texture3D &texture3d)
 	// while we're bigger than the packed mip-map tail
 	while (level < kVolumeMipMapLevels)
 	{
-		HRESULT hr = pVolTex->LockBox(level, &box, NULL, 0);
+		Display::C_LockedBox	box	=	volume.LockBox3D(level);
 
-		if (SUCCEEDED(hr))
+		if (box.pBits)
 		{
 			U32 *	pData		=	reinterpret_cast<U32 *>(box.pBits);
 			U32		frequency	=	1 << level;
 
 			for (U32 z = 0; z < size; ++z)
 			{
-				U32	zOffset	=	z * box.SlicePitch / 4;
+				U32	zOffset	=	z * box.slicePitch / 4;
 				for (U32 y = 0; y < size; ++y)
 				{
-					U32	yOffset	=	y * box.RowPitch / 4;
+					U32	yOffset	=	y * box.rowPitch / 4;
 					for (U32 x = 0; x < size; ++x)
 					{
 						U8	red			=	static_cast<U32>(Noise(x * frequency, y * frequency, z * frequency, 65536) * 255);
@@ -251,7 +250,7 @@ void C_Perlin::FillTexture3D(const Display::C_Texture3D &texture3d)
 				}
 			}
 
-			pVolTex->UnlockBox(level);
+			volume.UnlockBox3D(level);
 
 		}
 		else

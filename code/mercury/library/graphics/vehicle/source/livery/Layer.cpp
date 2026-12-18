@@ -111,34 +111,6 @@ void C_Layer::Render(U32 p_Width, U32 p_Height)
 	//Display::BasicRender()->DrawTextured2DRect(x, y, width, height, colour, &m_LiveryTexture);
 	//Display::BasicRender()->DrawTextured2DRect(0, 0, 384, 256, colour, &m_LiveryTexture);
 		
-	//D3DXMATRIX rotMat;
-	//D3DXMatrixIdentity(&rotMat);
-
-	//
-	//float rads = Maths::DegToRad((float)m_Rotation);
-	//D3DXMatrixRotationY(&rotMat, rads);
-	//D3DXVECTOR4 p0(x - (width/2.0f), y - (height/2.0f), 0.0f, 1.0f);
-	//D3DXVECTOR4 p1(x + (width/2.0f), y - (height/2.0f), 0.0f, 1.0f);
-	//D3DXVECTOR4 p2(x + (width/2.0f), y + (height/2.0f), 0.0f, 1.0f);
-	//D3DXVECTOR4 p3(x - (width/2.0f), y + (height/2.0f), 0.0f, 1.0f);
-
-	//D3D::SetVertexShaderConstantF(CV_CAR_DAMAGE_MAP, (float*)&rotMat, 4);
-
-	//DynamicVB::Begin(D3DPT_TRIANGLEFAN);
-
-	//DynamicVB::SetVertexData2f(D3DVSDE_TEXCOORD0, 0.0f, 0.0f);
-	//DynamicVB::SetVertexData4f(D3DVSDE_VERTEX, p0.x, p0.y, 1.f, 1.0f);
-
-	//DynamicVB::SetVertexData2f(D3DVSDE_TEXCOORD0, 1.0f, 0.0f);
-	//DynamicVB::SetVertexData4f(D3DVSDE_VERTEX, p1.x, p1.y, 1.f, 1.0f);
-
-	//DynamicVB::SetVertexData2f(D3DVSDE_TEXCOORD0, 1.0f, 1.0f);
-	//DynamicVB::SetVertexData4f(D3DVSDE_VERTEX, p2.x, p2.y, 1.f, 1.0f);
-
-	//DynamicVB::SetVertexData2f(D3DVSDE_TEXCOORD0, 0.0f, 1.0f);
-	//DynamicVB::SetVertexData4f(D3DVSDE_VERTEX, p3.x, p3.y, 1.f, 1.0f);
-
-	//DynamicVB::End();
 }
 
 } //namespace Livery

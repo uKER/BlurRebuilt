@@ -47,9 +47,6 @@ namespace WorldRender
 
 LRESULT CALLBACK ApplicationWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
-#if !CFG_SPEED
-extern S32 g_d3dOcclusionQueryCount;
-#endif
 
 namespace Framework
 {
@@ -88,7 +85,6 @@ C_AppWindow::~C_AppWindow()
 // C_Application
 
 C_Application* C_Application::s_pInstance = NULL;
-static bool s_DisplayChangePending = false; // [Blur2PC] T278: main window message pump and render thread
 
 C_Application::C_Application() :
 	m_Active(true),
@@ -157,7 +153,7 @@ void C_Application::SetupDeviceParams()
 }
 
 // [Blur2PC] retail CanRender (0x0084a400). The window-size polling the original PC code did here moved to
-// UpdateGraphicsSettings in retail; a lost device is reset through ResetDevice.
+// UpdateGraphicsSettings in retail. A removed D3D11 device cannot be reset, so nothing is drawn after a loss.
 bool C_Application::CanRender()
 {
 	assert(m_pDisplayDevice);
@@ -170,129 +166,8 @@ bool C_Application::CanRender()
 	if(IsIconic(m_Window.m_hWnd) && !Blur2PCAutomation::IsActive())
 		return false;
 
-	// [Blur2PC] T278: WM_DISPLAYCHANGE can arrive inside Reset, before D3D9
-	// reports a second device loss. Check once outside the message handler,
-	// before drawing. CanRender marks a lost device for the recovery below.
-	if(s_DisplayChangePending)
-	{
-		s_DisplayChangePending = false;
-		if(!m_pDisplayDevice->CanRender() && !m_pDisplayDevice->GetLost())
-			return false;
-	}
-
-	if(m_pDisplayDevice->GetLost())
-	{
-		// [Blur2PC] T278: a successful cooperative-level check cannot replace
-		// the back buffer and renderers when their recreation failed.
-		return ResetDevice() && !m_pDisplayDevice->GetLost() && m_pDisplayDevice->CanRender();
-	}
-
-	return true;
+	return !m_pDisplayDevice->GetLost();
 }
-
-#if 0	// [Blur2PC] original PC CanRender, kept for reference; replaced by the retail version above
-bool C_Application::CanRenderOriginal()
-{
-	assert(m_pDisplayDevice);
-
-	bool forceReset = false;
-
-	if(m_Windowed)
-	{
-		RECT rect;
-		GetClientRect(m_Window.m_hWnd, &rect);
-
-		U32 newWidth = rect.right - rect.left;
-		U32 newHeight = rect.bottom - rect.top;
-		
-		if(newWidth != m_DisplayDeviceParams.m_Width || newHeight != m_DisplayDeviceParams.m_Height)
-		{
-			forceReset = true;
-
-			m_DisplayDeviceParams.m_Width = newWidth;
-			m_DisplayDeviceParams.m_Height = newHeight;
-		}
-		
-		if (newWidth <= 0 || newHeight <= 0)
-			return false;
-	}
-
-	if(m_pDisplayDevice->GetLost() || forceReset)
-	{
-		if(m_pDisplayDevice->CanReset())
-		{
-			m_pDisplayDevice->DestroyRenderersVolatile();
-			m_pDisplayDevice->DestroyVolatile();
-
-			Render::DestroyGlobalColourBuffer();
-			Render::DestroyGlobalDepthStencilBuffer();
-
-			#if !CFG_SPEED
-			BIZ_ASSERT(g_d3dOcclusionQueryCount == 0);
-			#endif
-			
-			if(m_pDisplayDevice->CreateVolatile(m_DisplayDeviceParams))
-			{
-				if(m_pDisplayDevice->CreateRenderersVolatile())
-				{
-					Render::CreateGlobalColourBuffer();
-					Render::CreateGlobalDepthStencilBuffer();
-
-					const Display::C_BackBuffer& backBuffer = m_pDisplayDevice->GetBackBuffer();
-
-					for(S32 viewIndex = 0; viewIndex < m_SplitscreenViews.Size(); ++viewIndex)
-					{
-						C_View& splitscreenView = m_SplitscreenViews[viewIndex];
-						splitscreenView.m_View.Setup(splitscreenView.m_ViewSetup, backBuffer.GetWidth(), backBuffer.GetHeight());
-					}
-
-					m_LayerManager.SendMessageToLayers(E_LayerMessage_Resize);
-
-					#if defined(USER_LLWRIGHT)
-					LOGINFO(g_Log, "DisplayDevice : Reset 1\n");
-					#endif
-				}
-				else
-				{
-					#if defined(USER_LLWRIGHT)
-					LOGINFO(g_Log, "DisplayDevice : Reset 0\n");
-					#endif
-
-					LOGWARN(g_Log, "Failed to create volatile display device renderers\n");
-				}
-			}
-			else
-			{
-				#if defined(USER_LLWRIGHT)
-				LOGINFO(g_Log, "DisplayDevice : Reset 0\n");
-				#endif
-
-				LOGWARN(g_Log, "Failed to create volatile display device\n");
-				return false;
-			}
-		}
-
-		if(m_pDisplayDevice->CanRender())
-		{
-			#if defined(USER_LLWRIGHT)
-			LOGINFO(g_Log, "DisplayDevice : Reset 1 Render 1\n");
-			#endif
-
-			return true;
-		}
-		else
-		{
-			#if defined(USER_LLWRIGHT)
-			LOGINFO(g_Log, "DisplayDevice : Reset 1 Render 0\n");
-			#endif
-
-			return false;
-		}
-	}
-
-	return true;
-}
-#endif
 
 HRESULT C_Application::MyRegisterClass(const C_ApplicationParams& params)
 {
@@ -338,7 +213,7 @@ HRESULT C_Application::MyCreateWindow(const C_ApplicationParams& params)
 	m_Window.m_Style = m_Windowed ? kWindowedStyle : kFullscreenStyle;
 
 	// [Blur2PC] scripted runs (_work/run/run_script.ps1) create the window without WS_VISIBLE and leave it
-	// hidden until the device exists (D3D9 CreateDevice fails on a minimised window); Run() then shows it
+	// hidden until the device exists; Run() then shows it
 	// minimised without activation, so it sits on the taskbar and never takes focus. Not in retail.
 	DWORD createStyle = m_Window.m_Style;
 	if(Blur2PCAutomation::IsActive())
@@ -416,9 +291,6 @@ HRESULT C_Application::Run()
 	if(Blur2PCAutomation::IsActive())
 		ShowWindow(m_Window.m_hWnd, SW_SHOWMINNOACTIVE);
 
-	// [Blur2PC] T278: entering exclusive mode can invalidate the device
-	// before the first update starts the asynchronous UI load.
-	bool startupDisplayReady = m_Windowed;
 	MSG  msg;
 	msg.message = WM_NULL;
 	PeekMessage(&msg, NULL, 0U, 0U, PM_NOREMOVE);
@@ -434,20 +306,6 @@ HRESULT C_Application::Run()
 		}
 		else
 		{
-			if(!startupDisplayReady)
-			{
-				Display::Device()->AcquireThreadOwnership();
-				startupDisplayReady = CanRender() && !s_DisplayChangePending;
-				Display::Device()->ReleaseThreadOwnership();
-				if(!startupDisplayReady)
-				{
-					// [Blur2PC] Keep pumping messages while the display recovers.
-					// A normal minimized window needs a restore message first.
-					if(IsIconic(m_Window.m_hWnd) && !Blur2PCAutomation::IsActive())
-						WaitMessage();
-					continue;
-				}
-			}
 			IdleLoop();
 		}
 	}
@@ -588,7 +446,7 @@ void C_Application::IdleLoop()
 			}
 		}
 		GPU_TIMING_END_FRAME();
-		// [Blur2PC] 360 runs this after releasing the device; on PC it reads D3D9 queries, so it stays inside
+		// [Blur2PC] 360 runs this after releasing the device; on PC it reads device queries, so it stays inside
 		GPU_TIMING_UPDATE();
 	}
 	Display::Device()->ReleaseThreadOwnership();
@@ -792,7 +650,6 @@ LRESULT C_Application::MyWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM 
 		switch(uMsg)
 		{
 			case WM_DISPLAYCHANGE:
-				s_DisplayChangePending = true; // [Blur2PC] T278: no device calls during Reset
 				// [Blur2PC] T278: Windows moves the window again after WM_DPICHANGED
 				// when restoring desktop scaling. Reapply the saved physical client
 				// position after that move, before tracking user moves again.
@@ -1538,22 +1395,9 @@ bool C_Application::ResetDevice()
 		m_pDisplayDevice->DestroyRenderersVolatile();
 		m_pDisplayDevice->DestroyVolatile();
 
-		#if !CFG_SPEED
-		BIZ_ASSERT(g_d3dOcclusionQueryCount == 0);
-		#endif
-
 		if(!m_pDisplayDevice->CreateVolatile(m_DisplayDeviceParams))
 		{
-			// [Blur2PC] A mode switch can defer recreation until the next
-			// cooperative-level check. Keep real resource failures visible.
-			if(s_DisplayChangePending && !m_pDisplayDevice->CanRender())
-			{
-				Blur2PCAutomation::LogF("Display change pending, deferring device recreation");
-			}
-			else
-			{
-				LOGWARN(g_Log, "Failed to create volatile display device\n");
-			}
+			LOGWARN(g_Log, "Failed to create volatile display device\n");
 			return false;
 		}
 
@@ -1571,9 +1415,6 @@ bool C_Application::ResetDevice()
 		if(!m_pDisplayDevice->CreateRenderersVolatile())
 		{
 			LOGWARN(g_Log, "Failed to create volatile display device renderers\n");
-			// [Blur2PC] T278: let a late device loss schedule another reset.
-			if(!m_pDisplayDevice->CanRender())
-				return false;
 		}
 	}
 
@@ -1612,7 +1453,7 @@ void C_Application::ApplyGraphicsOptions(const S32 resolutionIndex, const S32 mu
 		const Display::C_Resolution* pResolution = Display::g_Resolutions.GetResolution(m_ResolutionIndex);
 		// [Blur2PC] T278: Windows can clamp the initial client area while the saved
 		// mode index stays unchanged. Reapply that mode via retail SetDisplaySize
-		// (0x0084a450) before Alt+Enter passes a window-only size to D3D9 Reset.
+		// (0x0084a450) before Alt+Enter passes a window-only size to the device reset.
 		if(!windowed && resolutionIndex != 0 && resolutionIndex == m_ResolutionIndex && pResolution &&
 			(m_DisplayDeviceParams.m_Width != pResolution->m_Width || m_DisplayDeviceParams.m_Height != pResolution->m_Height))
 		{

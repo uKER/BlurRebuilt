@@ -450,32 +450,6 @@ void Motorbike::DisplayDebug() const
 			Draw::Quad2D(x0, y0, s, s);
 		}*/
 	}
-
-	/*if (g_showVehicleDebugText)
-	{
-		D3DXVECTOR4	pos;
-		bool onScreen = Viewport3D::CurrentView()->TransformToScreen(&pos, GmToXG(GetAxis().Position() + Vector3R(0, 1.f, 0)));
-
-		if (pos.Z() > 0.0f && onScreen)
-		{
-			float offset = XBoxApp::WideScreen() ? (Viewport3D::CurrentView()->Width() * 1.f / 8.f) : 0.f;
-			float UIwidth = XBoxApp::WideScreen() ? (640.f * 4.f / 3.f) : 640.f;
-			float UIheight = 480.f;
-			float x = (pos.X() - offset) * UIwidth / Viewport3D::CurrentView()->Width();
-			float y = pos.Y() * UIheight / Viewport3D::CurrentView()->Height();
-			float gameTimer = 0.f;
-
-			float fontScale = 1.0f;   
-			const float fontHeight = 16.0f * fontScale;
-			const WCHAR *pText = NULL;
-			WCHAR temp_string[64];
-
-			int framesSinceLastUpdate = PhysicsTimer::Instance().FramesSinceRaceStart() - m_predictedNetworkState.framesSinceRaceStart;
-
-			pText = wMkStrLocal(temp_string, 64, L"%i", framesSinceLastUpdate);
-			UI::gFont.DrawDebugText(x, y, UI::E_SpriteLayer_1, 0xFFFFFF00, pText, UI::E_Justify_TopCentre, 0, fontHeight);
-		}
-	}*/
 }
 
 /////////////////////////////////////////////////////////////////

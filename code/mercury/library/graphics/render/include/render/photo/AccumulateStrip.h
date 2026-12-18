@@ -8,7 +8,6 @@
 #include <Display/Device/DeviceDefines.h>
 #include <Display.h>
 
-struct IDirect3DSurface9;
 
 namespace Render
 {

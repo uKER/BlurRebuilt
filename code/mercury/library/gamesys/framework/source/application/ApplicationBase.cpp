@@ -879,9 +879,6 @@ bool C_ApplicationBase::BeginRender()
 	// [Blur2PC] retail BeginRender (0x0084dbe0): apply graphics settings changed through the debug variables
 	// or the window, then the view setup check the console path below also does
 	UpdateGraphicsSettings();
-	// [Blur2PC] T278: applying settings can lose the device after CanRender.
-	if(m_pDisplayDevice->GetLost())
-		return false;
 
 	if(m_ViewSetup != g_debugViewSetup)
 	{
@@ -1609,12 +1606,6 @@ void C_ApplicationBase::RenderSplitscreenViewWithAA(const S32 viewIndex)
 	#endif // PLATFORM_PC
 	
 
-	#ifdef PLATFORM_PC
-	IDirect3DSurface9 * pSourceSurface = Display::Device()->GetRenderTarget().GetColourSurface()->m_pd3dSurface;
-	IDirect3DSurface9 * pDestSurface = Render::g_ColourBuffer.GetSurface().m_pd3dSurface;
-	Display::Device()->GetD3DDevice()->StretchRect(pSourceSurface, 0, pDestSurface, 0, D3DTEXF_POINT);
-	#endif // PLATFORM_PC
-
 	#if defined(USE_DISPLAY_WINDOWS)
 	m_pDisplayDevice->EndWindow();
 	#endif // USE_DISPLAY_WINDOWS
@@ -1727,28 +1718,11 @@ void C_ApplicationBase::RenderSplitscreenViewWithoutAA(const S32 viewIndex)
 		Display::BasicRender()->DrawColoured2DRect(50.0f, 50.0f, 250.0f, 250.0f, Maths::RGBA(0, 128, 0, 255));
 	#endif
 
-	#if defined(PLATFORM_PC)
-	const Display::C_BackBuffer& backBuffer = Display::Device()->GetBackBuffer();
-	const Display::C_RenderTarget& renderTarget = Display::Device()->GetRenderTarget();
-	IDirect3DSurface9* pd3dSrcSurface = backBuffer.GetColourSurface()->m_pd3dSurface;
-	IDirect3DSurface9* pd3dDstSurface = renderTarget.GetColourSurface()->m_pd3dSurface;
-	if(pd3dSrcSurface != pd3dDstSurface)
-	{
-		const HRESULT hr = Display::Device()->GetD3DDevice()->StretchRect(
-			pd3dSrcSurface,
-			NULL,
-			pd3dDstSurface,
-			NULL,
-			D3DTEXF_LINEAR);
-		BIZ_ASSERT(SUCCEEDED(hr));
-	}
-	#else
 	#if defined(USE_DISPLAY_WINDOWS)
 	m_pDisplayDevice->RestoreWindow(viewIndex);
-	#endif // PLATFORM_PC
+	#endif // USE_DISPLAY_WINDOWS
 
 	SendMessageToLayers(E_LayerMessage_RenderSplitscreenWithoutAA);
-	#endif // USE_DISPLAY_WINDOWS
 
 	#if defined(PLATFORM_PS3)
 	Render::SetGlobalColourBuffer(Display::Device()->GetLocalSharedColourTexture());

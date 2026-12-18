@@ -170,10 +170,6 @@ bool CreateTexture2DFromFile(Util::C_String fileName, C_Texture2D* pTexture)
 
 	//LOGINFO(g_Log, "Loading texture '%s'\n", fileName.Chars());
 
-#if 0
-	return D3DXCreateTexture2DFromFile(fileName, pTexture);
-#endif
-
 	C_TextureParams params;
 	
 	if(fileName.Search(".texture") != -1)
