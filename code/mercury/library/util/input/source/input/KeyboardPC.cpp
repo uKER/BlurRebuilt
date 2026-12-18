@@ -369,6 +369,7 @@ C_KeyboardPC::C_KeyboardPC( C_DeviceManager* pDeviceManager, const S32 userIndex
 	: C_Keyboard( pDeviceManager, userIndex )
     , m_Acquired(false)
 	, m_pDirectInputKeyboard(NULL)
+	, m_LAltHeld(false) // [Blur2PC]
 {
 	m_DeviceType = E_Device_Keyboard;	// [Blur2PC] retail 0x008451a0
 	C_DeviceManagerPC* pDeviceManagerPC = (C_DeviceManagerPC*)pDeviceManager;
@@ -513,6 +514,16 @@ void C_KeyboardPC::Update()
 		}
 	}
 #endif
+
+	// [Blur2PC] retail Blur.exe 0x00845557: while left Alt is held, or was held at the previous update,
+	// Enter is cleared, so Alt+Enter (full screen toggle, WndProc WM_SYSKEYUP) never reaches the UI as Enter.
+	if (m_Connected)
+	{
+		const bool lAlt = m_ButtonValues[E_Button_LMenu] != 0.0f;
+		if (lAlt || m_LAltHeld)
+			m_ButtonValues[E_Button_Return] = 0.0f;
+		m_LAltHeld = lAlt;
+	}
 }
 
 } // namespace Input

@@ -36,6 +36,7 @@ public:
 
 private:
 	bool m_Acquired;
+	bool m_LAltHeld; // [Blur2PC] left Alt at the previous update (retail Alt+Enter filter)
 
 	_IDirectInputDevice* m_pDirectInputKeyboard;
 };

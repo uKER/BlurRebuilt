@@ -596,9 +596,8 @@ exactly 2048 32-byte allocations that wouldn’t quite fit.
 
 void BlockAllocator::DumpStats()
 {
-	if (m_pMutex)
-		m_pMutex->Enter();
-
+	// [Blur2PC] GetStats owns the lock while copying the snapshot. Logging must
+	// run after it releases the allocator: file profiling can allocate under its own lock.
 	Memory::BlockAllocator::Stats* stats = GetStats();
 
 	LOGINFO(g_LogBa, "\nSmall Block Allocator:");
@@ -621,9 +620,6 @@ void BlockAllocator::DumpStats()
 				stats->m_iUsedMem,
 				stats->m_iTotalMem,
 				stats->m_iTotalMem - stats->m_iUsedMem);
-
-	if (m_pMutex)
-		m_pMutex->Exit();
 
 	delete stats;
 }
