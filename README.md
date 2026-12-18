@@ -8,6 +8,10 @@ The original game was a 32-bit executable using DirectX 9, and had numerous issu
 to go over 60 FPS.
 This project intends to solve all of that.
 
+### 64-bit
+
+The game is now a native 64-bit application.
+
 ### DirectX 11
 
 The original DirectX 9 renderer has been replaced with a DirectX 11 one. All shaders had to be recompiled
@@ -40,10 +44,6 @@ We now feature dynamic switching of the on-screen glyphs as input is detected.
 ### Ultra widescreen support
 
 The menus and race intro/outro have been fixed for ultra widescreen displays (tested on 32:9).
-
-### 64-bit
-
-The game is now a native 64-bit application.
 
 ## Online multiplayer support
 
