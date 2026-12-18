@@ -916,7 +916,12 @@ namespace Game
 				RacerNet::BuildMatchingReturnTypes(platformSearchReturnTypes);
 
 				const SysProfile::FullProfile& fp = UI::C_ProfileInterface::Instance().GetPadProfile(helper.SessionManagerIndex());
-				
+
+				// [Blur2PC] T311
+				LOGINFO(RacerNet::g_Log, "Session search: event %d, pack version %d, matching version %d, nat %d, region %d, lobby only %d, players %d",
+						(S32)sMatchingParameters.m_EventId, sMatchingParameters.m_PackVersion & 0xffff, sMatchingParameters.m_PackVersion >> 16,
+						(S32)sMatchingParameters.m_Nat, sMatchingParameters.m_MatchingRegion, (S32)sMatchingParameters.m_LobbyOnly, (S32)sMatchingParameters.m_NumToJoin);
+
 				started = enumerator.StartSearch(	fp, 
 													RacerNet::MatchingQueryId(), 
 													NET_MAX_MATCHING_SESSIONS_TO_ENUMERATE, 
@@ -966,6 +971,12 @@ namespace Game
 						if (NULL != qos.m_pQoSData && qos.m_QoSDataSize >= sizeof(RacerNet::NetQoSBase))
 						{
 							const RacerNet::NetQoSBase* pBaseQos = reinterpret_cast<RacerNet::NetQoSBase*> (qos.m_pQoSData);
+
+							// [Blur2PC] T311
+							LOGINFO(RacerNet::g_Log, "Session %u: network version 0x%08x, type %d, pack version %d, matching version %d, open slots %d, data %u bytes",
+									i, pBaseQos->m_Version, (S32)pBaseQos->m_Type, pBaseQos->m_PackVersion & 0xffff, pBaseQos->m_PackVersion >> 16,
+									(S32)pBaseQos->m_NumSLotsStillOpen, (U32)qos.m_QoSDataSize);
+
 							if (RacerNet::NET_PACKET_VERSION == pBaseQos->m_Version && RacerNet::NetQoSBase::QoSTypeRace == pBaseQos->m_Type)
 							{
 								const RacerNet::NetQoSRace* pRaceQos = reinterpret_cast<RacerNet::NetQoSRace*> (qos.m_pQoSData);

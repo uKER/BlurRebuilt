@@ -52,8 +52,10 @@
 #endif
 
 #if !defined(CFG_GOLD)// && !defined(CFG_HACKED_MASTER)
-	Debug::Bool g_DebugUseTitleStorage( "Multiplayer.TitleStorage.UseTitleStorage_Persist", false, Debug::Persist() );
-	Debug::Bool g_debugEnableMultiplayerPakDownload("Multiplayer.TitleStorage.EnableDownloadOfMultiplayerPak", false);
+	// [Blur2PC] T311: on by default, as retail (0x010ea27c, 0x010ea27d). The downloaded pack carries the pack and matching
+	// versions that session searches filter on. Renamed from UseTitleStorage_Persist so a stored "false" no longer applies.
+	Debug::Bool g_DebugUseTitleStorage( "Multiplayer.TitleStorage.UseTitleStorage", true, Debug::Persist() );
+	Debug::Bool g_debugEnableMultiplayerPakDownload("Multiplayer.TitleStorage.EnableDownloadOfMultiplayerPak", true);
 #else 
 	bool g_DebugUseTitleStorage=true;
 	bool g_debugEnableMultiplayerPakDownload=true;
@@ -1531,8 +1533,13 @@ namespace RacerNet
 				case eMultiplayer_Pack:
 					if (g_debugEnableMultiplayerPakDownload)
 					{
+						// [Blur2PC] T311: log the versions that session searches filter on.
+						const U32 oldPack = C_MultiplayerData::Instance().m_pConfig ? C_MultiplayerData::Instance().m_pConfig->m_PackVersion : 0;
+						const U32 oldMatching = C_MultiplayerData::Instance().m_pConfig ? C_MultiplayerData::Instance().m_pConfig->m_MatchingVersion : 0;
 						ret = C_MultiplayerData::Instance().LoadMultiplayerPackData( pDecompressedBuffer, decompressedSize, true );
 						pDecompressedBuffer = NULL;
+						if (ret && C_MultiplayerData::Instance().m_pConfig)
+							LOGINFO( g_Log, "Title storage multiplayer pack: pack version %u -> %u, matching version %u -> %u", oldPack, (U32)C_MultiplayerData::Instance().m_pConfig->m_PackVersion, oldMatching, (U32)C_MultiplayerData::Instance().m_pConfig->m_MatchingVersion );
 					}
 					break;
 				case eMultiplayerTS_Loc:

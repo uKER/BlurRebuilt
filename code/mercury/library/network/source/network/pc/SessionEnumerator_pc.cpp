@@ -326,10 +326,14 @@ namespace NetPlay
 
 			bool error = NetPlay::DemonwareRemoteTask::CheckState(m_AsyncTask) == NetPlay::DemonwareRemoteTask::eFailed ? true : false;
 			if (error)
+			{
+				LOGWARN(g_Log, "C_SessionEnumerator::Poll() - session query failed, error %d", (S32)m_AsyncTask->getErrorCode()); // [Blur2PC] T311
 				KillSearch();
+			}
 			else
 			{
 				m_NumSessionEnumerated = m_AsyncTask->getNumResults();
+				LOGINFO(g_Log, "C_SessionEnumerator::Poll() - server returned %u session(s)", m_NumSessionEnumerated); // [Blur2PC] T311
 				if (0 == m_NumSessionEnumerated)
 					KillSearch();
 				else
@@ -681,6 +685,7 @@ namespace NetPlay
 			if (m_pEnumeratedSessionData[i].m_QoSValid)
 				numValid += 1;
 		}
+		LOGINFO(g_Log, "C_SessionEnumerator::FinaliseResults() - %u of %u host(s) answered the QoS probe", numValid, m_NumSessionEnumerated); // [Blur2PC] T311
 
 		if (0 == numValid)
 		{

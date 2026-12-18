@@ -21,7 +21,7 @@
 #ifndef CFG_GOLD
 	enum eNetBuildVersion
 	{
-		eNetBuildVersion_Master				= 0x0A000060,
+		eNetBuildVersion_Master				= 0x0F000000,	// [Blur2PC] T311: retail Blur.exe 1.2's version (was 0x0A000060), so development builds match retail sessions
 		eNetBuildVersion_BizarreQA			= 0x0B000060,
 		eNetBuildVersion_BizarreMpBalancer	= 0x0C000060,
 		eNetBuildVersion_ActivisionQA		= 0x0D000060,
@@ -39,7 +39,9 @@ namespace RacerNet
 #ifdef CFG_GOLD
 	// when trying to join a game we check network transport versions, a difference means the client can't join.
 	// this needs be changed for patches if we need make significant changes to the network transport.
-	const U32 NET_PACKET_VERSION = (0x0F000001);
+	// [Blur2PC] T311: retail Blur.exe 1.2 uses 0x0F000000 at every site (session filter 0x00c1e66e, join requests
+	// 0x00b3266f/0x00b33b1f, join checks 0x00b34cb9/0x00b3782e); this snapshot's 0x0F000001 matches no retail session.
+	const U32 NET_PACKET_VERSION = (0x0F000000);
 #endif
 
 	// defines used when comparing net versions.
