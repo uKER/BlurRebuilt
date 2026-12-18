@@ -1091,6 +1091,25 @@ Verified: errsum 0; matching canonical delivery hashes; loading-verified32 run e
 Blocked: none for BlurRebuilt delivery.
 Next: user review from the normal launcher. Approval screenshot: _work/t268/loading-verified32/approval.jpg.
 
+## 2026-10-24 - session Codex race-intro coverage - T268 fade and brief preview flash delivered
+Did: inherited base 25893540, rebuilt standard x64 Release, delivered canonical Amax.exe/PDB. Both garage exit fade and following PrepLoading cover now span the viewport. Source propagated to every active upper branch; no push.
+Verified: errsum 0; matching canonical delivery hashes; queued/minimized dimmer-verified32 natural career run exits 0 in 51 seconds. Both new bounds checks, intro and all three countdown checks pass, then HUD is reached. Inspected compressed recording and approval.jpg: no central 16:9 boundary in either consecutive transition.
+Blocked: none for BlurRebuilt delivery.
+Next: user review from normal launcher. Verification screenshot: _work/t268/dimmer-verified32/approval.jpg.
+
+## 2026-10-24 - session Codex race-intro coverage - T268 Esc exit loading delivered
+Did: inherited base acbbd875, rebuilt standard x64 Release and delivered canonical EXE/PDB. Corrected test ordering to wait for the actual popup context before Enter.
+Verified: errsum0, matching delivery hashes; exit-verified32 exits0 in115 seconds. Automated exit confirmation and EXIT_LOADING_COVERAGE_PASS width1706.667 at3840x1080 pass; SpMain reached. Inspected approval.jpg and recorded transition. No timing or simulation changes.
+Blocked: none.
+Next: normal-launcher user review. Verification screenshot: _work/t268/exit-verified32/approval.jpg.
+
+## 2026-10-24 - session Codex race-intro coverage - T268 follow-up held for review
+Did: inspected user's NVIDIA exit recording and reopened T268 for the two adjacent fades, then included the requested race-finish sequence. Implementation and verification are in Blur1PC only; no current-phase source edit, rebuild, commit or propagation for this follow-up.
+Verified: base exit and successful finish at32:9, failed finish at16:9; see base ledger and _work/t268 transition captures. Previous current-phase loading still did not verify the adjacent transitions and is superseded for task-completion purposes.
+Blocked: explicit user direction forbids commit/propagation until they call it done.
+Next: base review and further corrections if needed; only after acceptance inherit and deliver the current phase. Normal BlurRebuilt launcher still has the earlier build.
+
+
 ## 2026-10-25 - session Codex audio-report - T269 investigation
 Did: inspected supplied M4A and settings screenshot; incorporated user confirmation that reporter uses latest-code v1.5. Claimed external investigation, analyzed ring repetition, inspected inherited T255 implementation and built scratch native DirectSound timing/virtual-loopback probes. No engine changes, game launches, build, delivery, commit or propagation.
 Verified: 359/369 seconds peak at 26.667 ms, the High five-block ring period. Corrected 128-sample standalone loopback tests reproduce it with delayed 16 ms polling (correlation .780), while five/5 ms and retail32/16 ms controls are near .002. Initial 256-sample exploratory probe was corrected and is explicitly excluded from engine conclusions. Inspected _work/t269/repetition-evidence.png; inherited engine matches base SHA256. Exact commands/scripts/results and limitations recorded in analysis T269.
@@ -1129,6 +1148,18 @@ Verified: Release and MinSizeRel errsum 0; Release with title storage enabled lo
 Blocked: none. Fixed Master copied over the install's BlurRebuilt.exe (original kept at _work/t272/BlurRebuilt_v16_original.exe); user confirmed Online works; committed on request.
 Next: none for T272; an online race remains unverified.
 
+## 2026-11-19 - session Claude crash-triage - Career Brighton race-exit crash
+Did: symbolized the user's WER dump of the installed BlurRebuilt.exe through the layout-identical local Master PDB. The crash is heap corruption freed in ~C_ParticleManager at race teardown, caused by the x64 trail-record stride (8 for a 16-byte C_Particle_E). The user's cherry-pick 1149a0dd fixes it. Delivered the already-built 15:15 Release (errsum 0) to _work/run.
+Verified: CI RVAs map 1:1 onto the local Master PDB; the delivered exe stores trail stride 16 and its hashes match the build output. No game run.
+Blocked: none.
+Next: user retests the end of the Career Brighton race from the normal launcher; the CI release must be rebuilt to fix the installed BlurRebuilt.exe. Details in analysis "Career Brighton race-exit heap corruption".
+
+## 2026-11-19 - session Claude AMD LUT - T273 AMD colour corruption
+Did: traced the reported hue-banding to pitch-blind whole-mip memcpy uploads (Texture2D/3D/CubeUtils) into D3D11 staging locks whose rows the driver may pad; the 32^3 colour-grading LUT gets scrambled. LockResource now exposes packed rows for uncompressed textures and translates on unlock. Added dx11_texture_pitch_reference probe and its cmake/dx11.cmake target. Delivered Release Amax.exe/PDB to _work/run (sha256 7c7e1c0e2103...).
+Verified: probe passes 8/8 on hardware and WARP; control with the fix disabled fails exactly the padded sizes. Release and MinSizeRel errsum 0. Debug race exit 0, normal grading in _work/t273/race/race_final.jpg (no padding on this GPU for 32^3, so regression check only).
+Blocked: no AMD hardware; reporter retest needed.
+Next: user review; reporter tests a build containing the fix. Not committed. Details in analysis "T273 AMD colour corruption with HDR off".
+
 ## 2026-11-21 — Codex LAN — T275
 
 Merged T274 from base and integrated Scannou's x64 vehicle-key fix. Base Release LAN check changed from false to true on the same host and retail data. x64 Release and Master built with zero errors. Delivered base and x64 Release EXE/PDB with matching hashes. The x64 game completed LAN search, hosted a custom lobby and entered and exited the missing-car garage case (automation exit 0). Screenshot: _work/t275/garage/garage.png. Next: review the issue 13 PR and verify joining/racing from a second PC.
@@ -1137,14 +1168,32 @@ Merged T274 from base and integrated Scannou's x64 vehicle-key fix. Base Release
 
 Built and delivered x64 Release. Extracted PerMonitorV2 from the EXE. The game switched from 3840x2160 at 144 Hz to 1920x1080 at 144 Hz and restored the original desktop on exit. The companion built from a checkout path with spaces into an output path with spaces. The game reloaded the first save, returned 200 entries from 201 photo files, preserved a locked settings file and published a new graphics quality when writable. Logs and screenshot under _work/t277/. Physical monitor switching remains unverified because only one monitor was attached.
 
-## 2026-11-19 - session Claude AMD LUT - T273 AMD colour corruption
-Did: traced the reported hue-banding to pitch-blind whole-mip memcpy uploads (Texture2D/3D/CubeUtils) into D3D11 staging locks whose rows the driver may pad; the 32^3 colour-grading LUT gets scrambled. LockResource now exposes packed rows for uncompressed textures and translates on unlock. Added dx11_texture_pitch_reference probe and its cmake/dx11.cmake target. Delivered Release Amax.exe/PDB to _work/run (sha256 7c7e1c0e2103...).
-Verified: probe passes 8/8 on hardware and WARP; control with the fix disabled fails exactly the padded sizes. Release and MinSizeRel errsum 0. Debug race exit 0, normal grading in _work/t273/race/race_final.jpg (no padding on this GPU for 32^3, so regression check only).
-Blocked: no AMD hardware; reporter retest needed.
-Next: user review; reporter tests a build containing the fix. Not committed. Details in analysis "T273 AMD colour corruption with HDR off".
+## 2026-12-12 - T278 - DX11 game shortcut and fullscreen popup
+
+Found in BlurRebuilt / belongs to BlurRebuilt. Restored single-owner Alt+Enter and corrected same-aspect monitor coverage. Six placement checks pass, private dry2 resets both ways, x64 Release errsum zero. Standard launcher pair verified (EXE efd73217, PDB bdf73c98). Installed minimized smoke exit 0, _work/t278/launcher_check/check.jpg. Previous pair in _work/t278/launcher_before_dx11. No commit of this DX11 follow-up. Awaiting foreground permission for a physical Alt+Enter check and comparison of hdr_output.log window/display bounds on entry and exit.
+
+## 2026-12-12 - T278 - Approved live fullscreen check
+
+Found in / belongs to BlurRebuilt for DX11. Merged shared bc0b8408 via 3428df8e, keeping D3D9 backend deleted. Rebuilt x64 Release with DX11-specific edits, zero errors, hashes match standard launcher pair. Foreground round trip verified, menu visible, full output covered and original window size restored. _work/t278/final1/fullscreen.jpg. Window position changes on the return to 150 percent scale. Next isolate that movement from shell DPI placement if exact positioning is needed. DX11 edits are local and uncommitted.
+
+## 2026-12-12 - T278 - Alt+Enter round trip verified
+
+Found in / belongs to BlurRebuilt for DX11. Inherited the shared updates via acb392df and a7d47858. Local DX11 edits remain uncommitted. Installed x64 Release 7D0EEF0650 and matching PDB, errsum 0. Two Alt+Enter cycles returned exactly to (597,250,3179,1746), exit 0, player settings unchanged. Evidence in _work/t278/dpifinalcheck.log and dpifinalcheck/fullscreen.jpg. No pending runtime checks.
 
 ## 2026-12-18 - session Claude AMD black - T308 AMD black screen after the countdown
 Found in user AMD iGPU run of the T273 build / Belongs to BlurRebuilt. Did: reproduced on this PC's AMD Radeon iGPU (career tier 1 event 1). Temporary readback diagnostics (patch kept in _work/t308/t308_diagnostic.patch, removed from source) showed NaN first written by veh_default/veh_matt/veh_paint MaterialAlphaLuminance draws on distant cars, then the 64x64 luminance, adapted luminance and exposure going NaN, blacking every material. Cause: CreateVehicleLightCubeMaps never clears the cubes on PC; cars refresh them only when visible within 60 m; T238 made them A16B16G16R16F, so AMD's uninitialised memory decodes as NaN/huge halves. Fix: run the source's console "Clean to black" block on PC too.
 Verified: Release errsum 0, delivered Amax.exe/PDB to _work/run (sha256 05266d125d3411db..., c2667aac90c0babe...). AMD iGPU career race through the countdown and 25 s of racing, exposure finite, scene visible; NVIDIA regression run identical. Compute probe: NaN/inf arithmetic is identical on NVIDIA, AMD and WARP, so the vendor difference is the uninitialised contents. Before/after: _work/t308/approval.jpg.
 Blocked: retail PC behaviour for the clear not recovered (no string/RTTI anchor for CreateVehicleLightCubeMaps in Blur.exe); irrelevant for its 8-bit cubes. Separate fault found: T309 (debug-menu race ground).
 Next: committed with T273 on user instruction (2026-12-18). AMD iGPU control without T273 reproduced the GitHub #16/#5 corruption in the race video; the reporters need a release containing both.
+
+## 2026-12-18 - session Claude AltEnter - T310/T267 inherited and delivered
+Found in BlurRebuilt (T310) / Belongs to Blur1PC. Did: merged blur1pc d5d5cf8e (Enter ignored while left Alt is held) and 06d8e4cc (allocator statistics lock) via 8d5dd377; also merged through blur1multi, blurx and blurx-marina.
+Verified: Release errsum 0, delivered EXE 90348aa4ecccd063 / PDB 309e5192cdd55de0. Queued start-screen run (_work/altenter): Alt+Enter leaves stage 0, Enter alone advances to stage 1. Injected keys do not exercise the full-screen toggle. The build includes the uncommitted T278 DX11 edits.
+Blocked: none.
+Next: user check with a real Alt+Enter in a menu; Blur1Multi, BlurX and Marina builds are not rebuilt or delivered.
+
+## 2026-12-18 - session Claude AltEnter - T278 committed
+Did: on user instruction, committed the DX11 T278 edits as 5ae88ba2 together with this phase's remaining notes. No code change since the delivered EXE 90348aa4ecccd063 was built.
+Verified: code diff reviewed; runtime evidence is the earlier T278 round trip, not repeated here.
+Blocked: none.
+Next: user check with a real Alt+Enter; release.
