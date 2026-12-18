@@ -88,6 +88,10 @@ The intro videos don't play. The game goes straight to the title screen. That's 
 
 <table>
   <tr>
+    <td><strong>v1.10 (2026/12/18)</strong></td>
+    <td>Fixed graphical corruption issues on AMD GPUs<br>Multithreading improvements<br>Removed dead DX9 code<br>Fixed online player list getting stuck at "Waiting..."<br>Fixed other players' cars not moving in online races<br>Fixed crash when closing the game during an online race</td>
+  </tr>
+  <tr>
   </tr>
    <td><strong>v1.9 (2026/11/23)</strong></td>
    <td>Fixed LAN functionality</td>
