@@ -225,6 +225,17 @@ if(TARGET display2)
     target_compile_features(dx11_dynamic_buffer_reference PRIVATE cxx_std_17)
     target_link_libraries(dx11_dynamic_buffer_reference PRIVATE blur_dx11 display2 core)
     set_target_properties(dx11_dynamic_buffer_reference PROPERTIES FOLDER "dx11")
+
+    # [Blur2PC] T273: packed whole-mip texture uploads through the game's
+    # Display2 locks must survive driver-padded staging rows.
+    add_executable(dx11_texture_pitch_reference
+        ${BLUR_TOP}/tools/dx11_probe/texture_pitch_reference.cpp)
+    target_include_directories(dx11_texture_pitch_reference PRIVATE
+        $<TARGET_PROPERTY:display2,INCLUDE_DIRECTORIES>)
+    target_compile_definitions(dx11_texture_pitch_reference PRIVATE BUILD_CONFIG_SPEED)
+    target_compile_features(dx11_texture_pitch_reference PRIVATE cxx_std_17)
+    target_link_libraries(dx11_texture_pitch_reference PRIVATE blur_dx11 display2 core)
+    set_target_properties(dx11_texture_pitch_reference PROPERTIES FOLDER "dx11")
 endif()
 
 # [Blur1PCDX11] Verify current-view reuse against fresh GPU sampling.

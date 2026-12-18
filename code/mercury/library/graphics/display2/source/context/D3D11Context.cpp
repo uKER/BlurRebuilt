@@ -47,7 +47,7 @@ struct S_StagingLock
 	std::vector<U8>* shadow = nullptr; // dynamic buffer contents, see LockResource
 	unsigned nested = 1;                // buffer locks held (D3D9 allows nested buffer locks)
 	D3D11_MAPPED_SUBRESOURCE callerMap = {};
-	UINT blockRows = 0; // packed PC DXT rows, excluding native staging padding
+	UINT blockRows = 0; // packed PC rows (DXT block rows or texel rows), excluding native staging padding
 };
 using S_StagingKey = std::pair<const ID3D11Resource*, UINT>;
 std::map<S_StagingKey, S_StagingLock> g_stagingLocks;
@@ -217,6 +217,37 @@ bool CanMirror(ID3D11Resource* resource, D3D11_RESOURCE_DIMENSION dimension)
 	return false;
 }
 
+// [Blur2PC] T273: bytes per texel of an uncompressed native texture format, or 0
+// when the format has no packed-row translation (compressed formats are handled
+// separately, unknown formats keep the driver's layout).
+UINT PackedTexelBytes(DXGI_FORMAT format)
+{
+	switch (format)
+	{
+	case DXGI_FORMAT_R8_UNORM: case DXGI_FORMAT_R8_UINT: case DXGI_FORMAT_A8_UNORM:
+		return 1;
+	case DXGI_FORMAT_R8G8_UNORM: case DXGI_FORMAT_R16_FLOAT: case DXGI_FORMAT_R16_UNORM:
+	case DXGI_FORMAT_R16_TYPELESS: case DXGI_FORMAT_D16_UNORM:
+	case DXGI_FORMAT_B5G6R5_UNORM: case DXGI_FORMAT_B5G5R5A1_UNORM: case DXGI_FORMAT_B4G4R4A4_UNORM:
+		return 2;
+	case DXGI_FORMAT_R8G8B8A8_TYPELESS: case DXGI_FORMAT_R8G8B8A8_UNORM: case DXGI_FORMAT_R8G8B8A8_UNORM_SRGB:
+	case DXGI_FORMAT_B8G8R8A8_TYPELESS: case DXGI_FORMAT_B8G8R8A8_UNORM: case DXGI_FORMAT_B8G8R8A8_UNORM_SRGB:
+	case DXGI_FORMAT_B8G8R8X8_TYPELESS: case DXGI_FORMAT_B8G8R8X8_UNORM: case DXGI_FORMAT_B8G8R8X8_UNORM_SRGB:
+	case DXGI_FORMAT_R10G10B10A2_UNORM: case DXGI_FORMAT_R11G11B10_FLOAT:
+	case DXGI_FORMAT_R16G16_FLOAT: case DXGI_FORMAT_R16G16_UNORM:
+	case DXGI_FORMAT_R32_FLOAT: case DXGI_FORMAT_R32_TYPELESS: case DXGI_FORMAT_R32_UINT:
+	case DXGI_FORMAT_R24G8_TYPELESS: case DXGI_FORMAT_D24_UNORM_S8_UINT: case DXGI_FORMAT_R24_UNORM_X8_TYPELESS:
+		return 4;
+	case DXGI_FORMAT_R16G16B16A16_TYPELESS: case DXGI_FORMAT_R16G16B16A16_FLOAT: case DXGI_FORMAT_R16G16B16A16_UNORM:
+	case DXGI_FORMAT_R32G32_FLOAT:
+		return 8;
+	case DXGI_FORMAT_R32G32B32A32_TYPELESS: case DXGI_FORMAT_R32G32B32A32_FLOAT:
+		return 16;
+	default:
+		return 0;
+	}
+}
+
 bool LockResource(ID3D11Resource* resource, UINT subresource, bool write,
                  D3D11_MAPPED_SUBRESOURCE& mapped, U32 flags = 0)
 {
@@ -292,6 +323,7 @@ bool LockResource(ID3D11Resource* resource, UINT subresource, bool write,
 	bool directWrite = false;
 	D3D11_MAP mode = D3D11_MAP_READ_WRITE;
 	UINT width = 0, height = 1, depth = 1;
+	DXGI_FORMAT nativeFormat = DXGI_FORMAT_UNKNOWN; // [Blur2PC] T273
 	const bool mirrored = CanMirror(resource, dimension);
 	bool reused = false;
 	if (mirrored)
@@ -341,7 +373,7 @@ bool LockResource(ID3D11Resource* resource, UINT subresource, bool write,
 		const UINT mip = subresource % desc.MipLevels;
 		desc.Width = std::max(1U, desc.Width >> mip);
 		desc.Height = std::max(1U, desc.Height >> mip);
-		width = desc.Width; height = desc.Height;
+		width = desc.Width; height = desc.Height; nativeFormat = desc.Format;
 		const Display2::E_TextureFormat pcFormat = Display2::D3D11PCFormat(desc.Format);
 		if (pcFormat == Display2::E_TextureFormat_DXT1 || pcFormat == Display2::E_TextureFormat_DXT3 ||
 			pcFormat == Display2::E_TextureFormat_DXT5)
@@ -376,7 +408,7 @@ bool LockResource(ID3D11Resource* resource, UINT subresource, bool write,
 		desc.Width = std::max(1U, desc.Width >> subresource);
 		desc.Height = std::max(1U, desc.Height >> subresource);
 		desc.Depth = std::max(1U, desc.Depth >> subresource);
-		width = desc.Width; height = desc.Height; depth = desc.Depth;
+		width = desc.Width; height = desc.Height; depth = desc.Depth; nativeFormat = desc.Format;
 		desc.MipLevels = 1;
 		desc.Usage = D3D11_USAGE_STAGING;
 		desc.BindFlags = 0;
@@ -451,6 +483,25 @@ bool LockResource(ID3D11Resource* resource, UINT subresource, bool write,
 				held.pcBytes.resize(static_cast<size_t>(slice) * depth);
 				for (UINT z = 0; z < depth; ++z)
 					for (UINT y = 0; y < held.blockRows; ++y)
+						memcpy(held.pcBytes.data() + z * slice + y * row,
+							static_cast<const U8*>(mapped.pData) + z * mapped.DepthPitch + y * mapped.RowPitch, row);
+				mapped.pData = held.pcBytes.data(); mapped.RowPitch = row; mapped.DepthPitch = slice;
+			}
+			else if (dimension != D3D11_RESOURCE_DIMENSION_BUFFER && PackedTexelBytes(nativeFormat) &&
+				(mapped.RowPitch != width * PackedTexelBytes(nativeFormat) ||
+				 (depth > 1 && mapped.DepthPitch != width * PackedTexelBytes(nativeFormat) * height)))
+			{
+				// [Blur2PC] T273: D3D9 locks of these textures return packed rows, and
+				// the retail uploaders (Texture2D/3D/CubeUtils) copy a whole packed mip
+				// with one memcpy. D3D11 lets the driver pad staging rows; a padded row
+				// scrambles every row after the first (reported on AMD as a corrupted
+				// 32^3 colour-grading LUT). Expose packed rows like the DXT path above.
+				const UINT row = width * PackedTexelBytes(nativeFormat);
+				held.blockRows = height;
+				const UINT slice = row * height;
+				held.pcBytes.resize(static_cast<size_t>(slice) * depth);
+				for (UINT z = 0; z < depth; ++z)
+					for (UINT y = 0; y < height; ++y)
 						memcpy(held.pcBytes.data() + z * slice + y * row,
 							static_cast<const U8*>(mapped.pData) + z * mapped.DepthPitch + y * mapped.RowPitch, row);
 				mapped.pData = held.pcBytes.data(); mapped.RowPitch = row; mapped.DepthPitch = slice;
