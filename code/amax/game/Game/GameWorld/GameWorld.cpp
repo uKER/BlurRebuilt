@@ -1122,7 +1122,12 @@ bool C_GameWorld::CreateVehicleLightCubeMaps()
 			BIZ_ASSERT(success);
 
 			//Clean to black the textures
-#ifndef PLATFORM_PC
+			// [Blur2PC] T308: run the console clear on PC too. Cars only refresh their light cube while visible
+			// within 60 m (C_VehicleActor::UpdateLightCubeMap), so distant cars sample the contents from creation.
+			// Retail PC's A8R8G8B8 cubes made undefined memory a bounded colour; the HDR container's A16B16G16R16F
+			// cubes (T238) decode it as NaN/huge halves on drivers that do not zero new allocations (AMD), and
+			// the NaN reaches the adapted luminance and blacks out the whole scene.
+#if 1 // was #ifndef PLATFORM_PC
 			for (U32 j = 0; j < 2; j++)
 			{
 				BIZ_ASSERT(m_VehicleLightCubeMapTexture[i][j].IsCreated());
